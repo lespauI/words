@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Собери слово</title>
+    <style>
+        * { margin: 0; padding: 0; -webkit-box-sizing: border-box; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: -webkit-linear-gradient(315deg, #74b9ff 0%, #a29bfe 50%, #fd79a8 100%);
+            background: linear-gradient(135deg, #74b9ff 0%, #a29bfe 50%, #fd79a8 100%);
+            min-height: 100vh;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .screen { display: none; width: 94%; max-width: 520px; }
+        .screen.active { display: block; }
+
+        .card {
+            background: #fff;
+            border-radius: 32px;
+            padding: 28px 20px;
+            -webkit-box-shadow: 0 16px 48px rgba(0,0,0,0.2);
+            box-shadow: 0 16px 48px rgba(0,0,0,0.2);
+            text-align: center;
+            border: 3px solid #f0e6ff;
+        }
+
+        h1 { font-size: 28px; color: #6c5ce7; margin-bottom: 4px; }
+        h2 { font-size: 22px; color: #555; margin-bottom: 16px; }
+        .subtitle { font-size: 15px; color: #b0a0c0; margin-bottom: 20px; }
+
+        .map-path {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-orient: vertical;
+            -webkit-flex-direction: column;
+            flex-direction: column;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            padding: 12px 0;
+            max-height: 55vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .map-node {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            padding: 14px 18px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 380px;
+            cursor: pointer;
+            -webkit-transition: all 0.2s;
+            transition: all 0.2s;
+            background: #f8f5ff;
+            border: 3px solid #e8e0f0;
+        }
+
+        .map-node.locked { opacity: 0.4; cursor: default; }
+
+        .map-node.current {
+            border-color: #6c5ce7;
+            background: #f0ebff;
+            -webkit-box-shadow: 0 4px 20px rgba(108,92,231,0.25);
+            box-shadow: 0 4px 20px rgba(108,92,231,0.25);
+            -webkit-animation: pulse-border 2s ease-in-out infinite;
+            animation: pulse-border 2s ease-in-out infinite;
+        }
+
+        @-webkit-keyframes pulse-border {
+            0%,100% { -webkit-box-shadow: 0 4px 20px rgba(108,92,231,0.25); box-shadow: 0 4px 20px rgba(108,92,231,0.25); }
+            50% { -webkit-box-shadow: 0 4px 28px rgba(108,92,231,0.45); box-shadow: 0 4px 28px rgba(108,92,231,0.45); }
+        }
+        @keyframes pulse-border {
+            0%,100% { -webkit-box-shadow: 0 4px 20px rgba(108,92,231,0.25); box-shadow: 0 4px 20px rgba(108,92,231,0.25); }
+            50% { -webkit-box-shadow: 0 4px 28px rgba(108,92,231,0.45); box-shadow: 0 4px 28px rgba(108,92,231,0.45); }
+        }
+
+        .map-node.completed { border-color: #00b894; background: #f0faf6; }
+        .map-node.final-node { border-color: #fdcb6e; background: #fffdf5; }
+        .map-node.final-node.completed { border-color: #f39c12; background: #fff9e6; }
+
+        .map-connector { width: 4px; height: 18px; background: #e0d8ee; border-radius: 2px; margin: 0 auto; }
+        .map-connector.done { background: #00b894; }
+
+        .node-icon { font-size: 36px; width: 52px; height: 52px; line-height: 52px; text-align: center; -webkit-flex-shrink: 0; flex-shrink: 0; margin-right: 12px; }
+        .node-info { text-align: left; -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; }
+        .node-title { font-weight: 700; font-size: 15px; color: #333; }
+        .node-desc { font-size: 12px; color: #999; margin-top: 2px; }
+        .node-stars { font-size: 20px; -webkit-flex-shrink: 0; flex-shrink: 0; letter-spacing: 2px; margin-left: 8px; }
+
+        .total-stars-badge {
+            background: #f0ebff;
+            color: #6c5ce7;
+            font-weight: 700;
+            font-size: 16px;
+            padding: 8px 16px;
+            border-radius: 16px;
+            display: inline-block;
+            margin-bottom: 16px;
+        }
+
+        .level-header {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            -webkit-box-pack: justify;
+            -webkit-justify-content: space-between;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .icon-btn {
+            width: 48px; height: 48px; border-radius: 16px; border: none;
+            font-size: 24px; cursor: pointer; text-align: center; line-height: 48px;
+            -webkit-transition: all 0.2s; transition: all 0.2s;
+            -webkit-box-shadow: 0 3px 0 rgba(0,0,0,0.1); box-shadow: 0 3px 0 rgba(0,0,0,0.1);
+        }
+        .back-btn { background: #f0ebff; color: #6c5ce7; }
+        .score-badge { background: #f0ebff; color: #6c5ce7; font-weight: 700; font-size: 16px; padding: 8px 16px; border-radius: 16px; }
+
+        .progress-bar-container { width: 100%; height: 12px; background: #f0e6ff; border-radius: 6px; margin-bottom: 12px; overflow: hidden; }
+        .progress-bar { height: 100%; background: #6c5ce7; border-radius: 6px; -webkit-transition: width 0.4s ease; transition: width 0.4s ease; }
+
+        .round-info { font-size: 14px; color: #b0a0c0; margin-bottom: 8px; }
+
+        .emoji-display {
+            font-size: 80px;
+            line-height: 1;
+            margin: 4px 0 14px;
+            display: block;
+        }
+
+        .emoji-anim {
+            -webkit-animation: bounce-in 0.4s ease;
+            animation: bounce-in 0.4s ease;
+        }
+
+        @-webkit-keyframes bounce-in {
+            0% { -webkit-transform: scale(0.5); opacity: 0; }
+            70% { -webkit-transform: scale(1.15); }
+            100% { -webkit-transform: scale(1); opacity: 1; }
+        }
+        @keyframes bounce-in {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.15); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .answer-row {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            -webkit-flex-wrap: wrap;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            min-height: 56px;
+        }
+
+        .answer-slot {
+            width: 44px;
+            height: 52px;
+            line-height: 52px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-radius: 12px;
+            margin: 3px;
+            border: 3px dashed #a29bfe;
+            background: #f8f5ff;
+            color: #6c5ce7;
+            -webkit-transition: all 0.25s;
+            transition: all 0.25s;
+        }
+
+        .answer-slot.filled {
+            border-style: solid;
+            border-color: #6c5ce7;
+            background: #ede9ff;
+            color: #3d2fa3;
+        }
+
+        .answer-slot.correct {
+            border-color: #00b894;
+            background: #e8f8f0;
+            color: #00b894;
+        }
+
+        .answer-slot.wrong {
+            border-color: #e74c3c;
+            background: #fdeaea;
+            color: #e74c3c;
+        }
+
+        @-webkit-keyframes shake {
+            0%,100% { -webkit-transform: translateX(0); }
+            20% { -webkit-transform: translateX(-8px); }
+            40% { -webkit-transform: translateX(8px); }
+            60% { -webkit-transform: translateX(-6px); }
+            80% { -webkit-transform: translateX(6px); }
+        }
+        @keyframes shake {
+            0%,100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+
+        .shake {
+            -webkit-animation: shake 0.5s ease;
+            animation: shake 0.5s ease;
+        }
+
+        @-webkit-keyframes pop {
+            0% { -webkit-transform: scale(1); }
+            50% { -webkit-transform: scale(1.2); }
+            100% { -webkit-transform: scale(1); }
+        }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .pop {
+            -webkit-animation: pop 0.3s ease;
+            animation: pop 0.3s ease;
+        }
+
+        .tiles-row {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            -webkit-flex-wrap: wrap;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            min-height: 60px;
+        }
+
+        .letter-tile {
+            width: 52px;
+            height: 56px;
+            font-size: 26px;
+            font-weight: 800;
+            text-transform: uppercase;
+            border: 3px solid #e8e0f0;
+            border-radius: 16px;
+            background: #fff;
+            color: #333;
+            cursor: pointer;
+            -webkit-transition: all 0.15s;
+            transition: all 0.15s;
+            -webkit-box-shadow: 0 4px 0 #c4b8e8;
+            box-shadow: 0 4px 0 #c4b8e8;
+            margin: 4px;
+            line-height: 50px;
+            text-align: center;
+        }
+
+        .letter-tile:active {
+            -webkit-transform: translateY(3px);
+            transform: translateY(3px);
+            -webkit-box-shadow: 0 1px 0 #c4b8e8;
+            box-shadow: 0 1px 0 #c4b8e8;
+        }
+
+        .letter-tile.used {
+            opacity: 0.25;
+            cursor: default;
+            -webkit-box-shadow: none;
+            box-shadow: none;
+            -webkit-transform: none;
+            transform: none;
+        }
+
+        .letter-tile.trap {
+            border-color: #ffeaa7;
+            background: #fffdf0;
+            color: #b8860b;
+            -webkit-box-shadow: 0 4px 0 #e6c84a;
+            box-shadow: 0 4px 0 #e6c84a;
+        }
+
+        .undo-btn {
+            background: #f0ebff;
+            color: #6c5ce7;
+            border: 2px solid #d8d0f5;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            padding: 8px 18px;
+            cursor: pointer;
+            -webkit-transition: all 0.2s;
+            transition: all 0.2s;
+            -webkit-box-shadow: 0 3px 0 #c4b8e8;
+            box-shadow: 0 3px 0 #c4b8e8;
+            margin-bottom: 10px;
+        }
+
+        .undo-btn:active {
+            -webkit-transform: translateY(2px);
+            transform: translateY(2px);
+            -webkit-box-shadow: 0 1px 0 #c4b8e8;
+            box-shadow: 0 1px 0 #c4b8e8;
+        }
+
+        .message { font-size: 20px; font-weight: 700; min-height: 30px; margin-bottom: 10px; }
+        .message.correct { color: #00b894; }
+        .message.wrong { color: #e74c3c; }
+
+        .btn-big {
+            padding: 14px 36px;
+            font-size: 18px;
+            font-weight: 700;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            -webkit-transition: all 0.2s;
+            transition: all 0.2s;
+            display: inline-block;
+            -webkit-box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+            box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+            margin: 4px;
+        }
+
+        .btn-big:active {
+            -webkit-transform: translateY(3px);
+            transform: translateY(3px);
+            -webkit-box-shadow: 0 1px 0 rgba(0,0,0,0.15);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.15);
+        }
+
+        .btn-primary { background: #6c5ce7; color: #fff; }
+        .btn-secondary { background: #e0d5ff; color: #6c5ce7; }
+        .btn-success { background: #00b894; color: #fff; }
+
+        .result-icon { font-size: 72px; margin: 12px 0; }
+        .result-stars { font-size: 48px; margin: 12px 0; letter-spacing: 6px; }
+        .result-score { font-size: 20px; color: #555; margin-bottom: 6px; }
+        .result-msg { font-size: 17px; color: #b0a0c0; margin-bottom: 24px; }
+
+        .result-actions {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            -webkit-flex-wrap: wrap;
+            flex-wrap: wrap;
+        }
+
+        .victory-trophy { font-size: 88px; margin: 12px 0; }
+
+        .confetti-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 999;
+        }
+
+        .confetti {
+            position: absolute;
+            top: -20px;
+            border-radius: 3px;
+            -webkit-animation: fall linear forwards;
+            animation: fall linear forwards;
+        }
+
+        @-webkit-keyframes fall {
+            0% { -webkit-transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { -webkit-transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+
+        .mascot {
+            font-size: 64px;
+            margin-bottom: 4px;
+            display: block;
+            -webkit-animation: mascot-wave 3s ease-in-out infinite;
+            animation: mascot-wave 3s ease-in-out infinite;
+        }
+
+        @-webkit-keyframes mascot-wave {
+            0%,100% { -webkit-transform: rotate(0); }
+            25% { -webkit-transform: rotate(-8deg); }
+            75% { -webkit-transform: rotate(8deg); }
+        }
+        @keyframes mascot-wave {
+            0%,100% { transform: rotate(0); }
+            25% { transform: rotate(-8deg); }
+            75% { transform: rotate(8deg); }
+        }
+
+        .sound-toggle {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 100;
+        }
+
+        .hint-label {
+            font-size: 12px;
+            color: #c0b0d8;
+            margin-bottom: 4px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+<button class="icon-btn sound-toggle" id="sound-toggle">&#x1F50A;</button>
+
+<div class="screen active" id="screen-map">
+    <div class="card">
+        <span class="mascot">&#x1F98A;</span>
+        <h1>&#x1F9E9; Собери слово!</h1>
+        <div class="subtitle">Посмотри на картинку и сложи буквы!</div>
+        <div class="total-stars-badge" id="total-stars-badge"></div>
+        <div class="map-path" id="map-path"></div>
+    </div>
+</div>
+
+<div class="screen" id="screen-game">
+    <div class="card">
+        <div class="level-header">
+            <button class="icon-btn back-btn" id="back-btn">&#x1F3E0;</button>
+            <div id="level-title" style="font-weight:700;font-size:15px;color:#6c5ce7;"></div>
+            <div class="score-badge" id="game-score"></div>
+        </div>
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="round-info" id="round-info"></div>
+        <span class="emoji-display" id="emoji-display"></span>
+        <div class="hint-label">&#x1F4A1; Сложи слово из букв</div>
+        <div class="answer-row" id="answer-row"></div>
+        <div class="tiles-row" id="tiles-row"></div>
+        <button class="undo-btn" id="undo-btn">&#x21A9;&#xFE0F; Убрать последнюю</button>
+        <div class="message" id="message"></div>
+        <button class="btn-big btn-primary" id="next-btn" style="display:none;"></button>
+    </div>
+</div>
+
+<div class="screen" id="screen-result">
+    <div class="card">
+        <div class="result-icon" id="result-icon"></div>
+        <h2 id="result-title"></h2>
+        <div class="result-stars" id="result-stars"></div>
+        <div class="result-score" id="result-score"></div>
+        <div class="result-msg" id="result-msg"></div>
+        <div class="result-actions">
+            <button class="btn-big btn-secondary" id="result-map-btn">&#x1F5FA;&#xFE0F; Карта</button>
+            <button class="btn-big btn-success" id="result-retry-btn">&#x1F504; Ещё раз</button>
+        </div>
+    </div>
+</div>
+
+<div class="screen" id="screen-victory">
+    <div class="card">
+        <div class="victory-trophy">&#x1F3C6;</div>
+        <h1>Ура! Победа!</h1>
+        <div class="result-msg" style="margin-top:12px;">Ты прошёл все уровни и стал мастером слов!</div>
+        <div class="result-stars" id="victory-stars"></div>
+        <div class="result-score" id="victory-score"></div>
+        <button class="btn-big btn-primary" id="victory-map-btn" style="margin-top:16px;">&#x1F5FA;&#xFE0F; К карте</button>
+    </div>
+</div>
+
+<div class="confetti-container" id="confetti-container"></div>
+
+<script>
+(function() {
+    "use strict";
+
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    var audioCtx = null;
+    var soundEnabled = true;
+
+    function ensureAudio() {
+        if (!audioCtx && AudioCtx) audioCtx = new AudioCtx();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, duration, type, vol) {
+        if (!soundEnabled || !audioCtx) return;
+        try {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(vol || 0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(0);
+            osc.stop(audioCtx.currentTime + duration);
+        } catch(e) {}
+    }
+
+    function sndCorrect() {
+        playTone(523, 0.12, 'sine', 0.25);
+        setTimeout(function() { playTone(659, 0.12, 'sine', 0.25); }, 80);
+        setTimeout(function() { playTone(784, 0.2, 'sine', 0.25); }, 160);
+    }
+
+    function sndWrong() {
+        playTone(300, 0.15, 'square', 0.15);
+        setTimeout(function() { playTone(250, 0.25, 'square', 0.12); }, 120);
+    }
+
+    function sndClick() {
+        playTone(880, 0.06, 'sine', 0.12);
+    }
+
+    function sndTile() {
+        playTone(660, 0.08, 'sine', 0.15);
+    }
+
+    function sndStar() {
+        var notes = [523, 659, 784, 1047];
+        for (var i = 0; i < notes.length; i++) {
+            (function(n, delay) {
+                setTimeout(function() { playTone(n, 0.2, 'sine', 0.2); }, delay);
+            })(notes[i], i * 120);
+        }
+    }
+
+    function sndVictory() {
+        var notes = [523, 659, 784, 880, 1047, 1175, 1319, 1568];
+        for (var i = 0; i < notes.length; i++) {
+            (function(n, delay) {
+                setTimeout(function() { playTone(n, 0.25, 'triangle', 0.2); }, delay);
+            })(notes[i], i * 100);
+        }
+    }
+
+    function sndLevelStart() {
+        playTone(440, 0.1, 'sine', 0.15);
+        setTimeout(function() { playTone(554, 0.1, 'sine', 0.15); }, 80);
+        setTimeout(function() { playTone(659, 0.15, 'sine', 0.18); }, 160);
+    }
+
+    var toggleBtn = document.getElementById('sound-toggle');
+    toggleBtn.addEventListener('click', function() {
+        soundEnabled = !soundEnabled;
+        toggleBtn.innerHTML = soundEnabled ? '&#x1F50A;' : '&#x1F507;';
+    });
+
+    var LEVELS = [
+        {
+            id: 'l1',
+            title: 'Первые слова',
+            desc: '3 буквы — просто!',
+            icon: '\uD83D\uDC23',
+            traps: 0,
+            wordsPerRound: 10,
+            words: [
+                {w: '\u041A\u041E\u0422', e: '\uD83D\uDC31'},
+                {w: '\u0414\u041E\u041C', e: '\uD83C\uDFE0'},
+                {w: '\u041C\u042F\u0427', e: '\u26BD'},
+                {w: '\u041A\u0418\u0422', e: '\uD83D\uDC33'},
+                {w: '\u041B\u0415\u0412', e: '\uD83E\uDD81'},
+                {w: '\u0416\u0423\u041A', e: '\uD83D\uDC1E'},
+                {w: '\u041B\u0423\u041A', e: '\uD83E\uDDC5'},
+                {w: '\u041D\u041E\u0421', e: '\uD83D\uDC43'},
+                {w: '\u0411\u042B\u041A', e: '\uD83D\uDC02'},
+                {w: '\u0420\u0410\u041A', e: '\uD83E\uDD80'}
+            ]
+        },
+        {
+            id: 'l2',
+            title: 'Животные',
+            desc: '4 буквы + 1 лишняя',
+            icon: '\uD83D\uDC25',
+            traps: 1,
+            wordsPerRound: 10,
+            words: [
+                {w: '\u0423\u0422\u041A\u0410', e: '\uD83E\uDD86'},
+                {w: '\u0412\u041E\u041B\u041A', e: '\uD83D\uDC3A'},
+                {w: '\u0421\u041B\u041E\u041D', e: '\uD83D\uDC18'},
+                {w: '\u0422\u0418\u0413\u0420', e: '\uD83D\uDC2F'},
+                {w: '\u0420\u042B\u0411\u0410', e: '\uD83D\uDC1F'},
+                {w: '\u041A\u041E\u0417\u0410', e: '\uD83D\uDC10'},
+                {w: '\u0421\u041E\u0412\u0410', e: '\uD83E\uDD89'},
+                {w: '\u0413\u0423\u0421\u042C', e: '\uD83E\uDEB6'},
+                {w: '\u041B\u0418\u0421\u0410', e: '\uD83E\uDD8A'},
+                {w: '\u0417\u0410\u042F\u0426', e: '\uD83D\uDC30'}
+            ]
+        },
+        {
+            id: 'l3',
+            title: 'Кто это?',
+            desc: '5 букв + 2 лишних',
+            icon: '\uD83D\uDC30',
+            traps: 2,
+            wordsPerRound: 10,
+            words: [
+                {w: '\u041A\u041E\u0428\u041A\u0410', e: '\uD83D\uDC31'},
+                {w: '\u0411\u0415\u041B\u041A\u0410', e: '\uD83D\uDC3F'},
+                {w: '\u0417\u0415\u0411\u0420\u0410', e: '\uD83E\uDD93'},
+                {w: '\u041F\u0410\u041D\u0414\u0410', e: '\uD83D\uDC3C'},
+                {w: '\u041C\u042B\u0428\u041A\u0410', e: '\uD83D\uDC2D'},
+                {w: '\u041F\u0415\u0422\u0423\u0425', e: '\uD83D\uDC13'},
+                {w: '\u0426\u0410\u041F\u041B\u042F', e: '\uD83E\uDDA2'},
+                {w: '\u041F\u0427\u0415\u041B\u0410', e: '\uD83D\uDC1D'},
+                {w: '\u041A\u0420\u042B\u0421\u0410', e: '\uD83D\uDC00'},
+                {w: '\u042F\u0413\u0423\u0410\u0420', e: '\uD83D\uDC06'}
+            ]
+        },
+        {
+            id: 'l4',
+            title: 'Большие звери',
+            desc: '6 букв + 3 лишних',
+            icon: '\uD83E\uDD81',
+            traps: 3,
+            wordsPerRound: 10,
+            words: [
+                {w: '\u0421\u041E\u0411\u0410\u041A\u0410', e: '\uD83D\uDC36'},
+                {w: '\u041A\u0423\u0420\u0418\u0426\u0410', e: '\uD83D\uDC14'},
+                {w: '\u041A\u041E\u0420\u041E\u0412\u0410', e: '\uD83D\uDC04'},
+                {w: '\u041B\u041E\u0428\u0410\u0414\u042C', e: '\uD83D\uDC34'},
+                {w: '\u041A\u0420\u041E\u041B\u0418\u041A', e: '\uD83D\uDC07'},
+                {w: '\u0413\u041E\u041B\u0423\u0411\u042C', e: '\uD83D\uDD4A'},
+                {w: '\u041F\u0410\u0412\u041B\u0418\u041D', e: '\uD83E\uDD9A'},
+                {w: '\u0412\u041E\u0420\u041E\u041D\u0410', e: '\uD83D\uDC26'},
+                {w: '\u0411\u0410\u0420\u0421\u0423\u041A', e: '\uD83E\uDDA1'},
+                {w: '\u0422\u042E\u041B\u0415\u041D\u042C', e: '\uD83E\uDDAD'}
+            ]
+        },
+        {
+            id: 'l5',
+            title: 'Мир зверей',
+            desc: '7 букв + 4 лишних',
+            icon: '\uD83E\uDD84',
+            traps: 4,
+            wordsPerRound: 10,
+            words: [
+                {w: '\u041B\u042F\u0413\u0423\u0428\u041A\u0410', e: '\uD83D\uDC38'},
+                {w: '\u041C\u0415\u0414\u0412\u0415\u0414\u042C', e: '\uD83D\uDC3B'},
+                {w: '\u041F\u0418\u041D\u0413\u0412\u0418\u041D', e: '\uD83D\uDC27'},
+                {w: '\u0414\u0415\u041B\u042C\u0424\u0418\u041D', e: '\uD83D\uDC2C'},
+                {w: '\u041D\u041E\u0421\u041E\u0420\u041E\u0413', e: '\uD83E\uDD8F'},
+                {w: '\u041B\u0415\u041E\u041F\u0410\u0420\u0414', e: '\uD83D\uDC06'},
+                {w: '\u0412\u0415\u0420\u0411\u041B\u042E\u0414', e: '\uD83D\uDC2A'},
+                {w: '\u041F\u041E\u041F\u0423\u0413\u0410\u0419', e: '\uD83E\uDD9C'},
+                {w: '\u041A\u0410\u0421\u0410\u0422\u041A\u0410', e: '\uD83D\uDC0B'},
+                {w: '\u0411\u0415\u0413\u0415\u041C\u041E\u0422', e: '\uD83E\uDD9B'}
+            ]
+        },
+        {
+            id: 'l6',
+            title: '\u0427\u0435\u043c\u043f\u0438\u043e\u043d!',
+            desc: '8 букв + 5 лишних',
+            icon: '\uD83D\uDC51',
+            traps: 5,
+            wordsPerRound: 10,
+            isFinal: true,
+            words: [
+                {w: '\u0427\u0415\u0420\u0415\u041F\u0410\u0425\u0410', e: '\uD83D\uDC22'},
+                {w: '\u041A\u0420\u041E\u041A\u041E\u0414\u0418\u041B', e: '\uD83D\uDC0A'},
+                {w: '\u041E\u0421\u042C\u041C\u0418\u041D\u041E\u0413', e: '\uD83D\uDC19'},
+                {w: '\u041E\u0411\u0415\u0417\u042C\u042F\u041D\u0410', e: '\uD83D\uDC12'},
+                {w: '\u0424\u041B\u0410\u041C\u0418\u041D\u0413\u041E', e: '\uD83E\uDDA9'},
+                {w: '\u0421\u041A\u041E\u0420\u041F\u0418\u041E\u041D', e: '\uD83E\uDD82'},
+                {w: '\u041A\u0415\u041D\u0413\u0423\u0420\u0423', e: '\uD83E\uDD98'},
+                {w: '\u042F\u0429\u0415\u0420\u0418\u0426\u0410', e: '\uD83E\uDD8E'},
+                {w: '\u041F\u0415\u041B\u0418\u041A\u0410\u041D', e: '\uD83E\uDD85'},
+                {w: '\u041A\u0420\u041E\u041A\u041E\u0414\u0418\u041B', e: '\uD83D\uDC0A'}
+            ]
+        }
+    ];
+
+    var gameState = loadState();
+    var currentLevel = null;
+    var roundWords = [];
+    var roundIndex = 0;
+    var roundScore = 0;
+    var currentWord = '';
+    var currentEmoji = '';
+    var tiles = [];
+    var tileUsed = [];
+    var answerSlots = [];
+    var answered = false;
+    var resetting = false;
+
+    var TRAP_LETTERS = '\u0410\u0411\u0412\u0413\u0414\u0415\u0416\u0417\u0418\u0419\u041A\u041B\u041C\u041D\u041E\u041F\u0420\u0421\u0422\u0423\u0424\u0425\u0426\u0427\u0428\u0429\u042A\u042B\u042C\u042D\u042E\u042F';
+
+    function loadState() {
+        try {
+            var s = JSON.parse(localStorage.getItem('buildword_state'));
+            if (s && s.levels) return s;
+        } catch(e) {}
+        var levels = {};
+        for (var i = 0; i < LEVELS.length; i++) {
+            levels[LEVELS[i].id] = { stars: 0, unlocked: false };
+        }
+        levels[LEVELS[0].id].unlocked = true;
+        return { levels: levels };
+    }
+
+    function saveState() {
+        localStorage.setItem('buildword_state', JSON.stringify(gameState));
+    }
+
+    function showScreen(id) {
+        var screens = document.querySelectorAll('.screen');
+        for (var i = 0; i < screens.length; i++) {
+            var el = screens[i];
+            el.className = el.className.replace(' active', '').replace('active', '');
+        }
+        var target = document.getElementById('screen-' + id);
+        if (target) target.className += ' active';
+    }
+
+    function getTotalStars() {
+        var total = 0;
+        var keys = Object.keys(gameState.levels);
+        for (var i = 0; i < keys.length; i++) {
+            total += gameState.levels[keys[i]].stars;
+        }
+        return total;
+    }
+
+    function repeatStr(str, n) {
+        var result = '';
+        for (var i = 0; i < n; i++) result += str;
+        return result;
+    }
+
+    function addClass(el, cls) {
+        if ((' ' + el.className + ' ').indexOf(' ' + cls + ' ') === -1) {
+            el.className += ' ' + cls;
+        }
+    }
+
+    function removeClass(el, cls) {
+        el.className = el.className.replace(new RegExp('(^|\\s)' + cls + '(\\s|$)', 'g'), ' ').replace(/\s+/g, ' ').replace(/^\s|\s$/g, '');
+    }
+
+    function renderMap() {
+        var container = document.getElementById('map-path');
+        container.innerHTML = '';
+        var maxStars = LEVELS.length * 3;
+        var total = getTotalStars();
+        document.getElementById('total-stars-badge').textContent = '\u2B50 ' + total + ' / ' + maxStars;
+
+        for (var i = 0; i < LEVELS.length; i++) {
+            var level = LEVELS[i];
+            var ls = gameState.levels[level.id];
+            var isCompleted = ls.stars > 0;
+            var isUnlocked = ls.unlocked;
+            var isCurrent = isUnlocked && !isCompleted;
+
+            if (i > 0) {
+                var conn = document.createElement('div');
+                conn.className = 'map-connector' + (gameState.levels[LEVELS[i-1].id].stars > 0 ? ' done' : '');
+                container.appendChild(conn);
+            }
+
+            var node = document.createElement('div');
+            node.className = 'map-node';
+            if (level.isFinal) addClass(node, 'final-node');
+            if (!isUnlocked) addClass(node, 'locked');
+            else if (isCompleted) addClass(node, 'completed');
+            else if (isCurrent) addClass(node, 'current');
+
+            var starsHtml = isCompleted
+                ? repeatStr('\u2B50', ls.stars) + repeatStr('\u2606', 3 - ls.stars)
+                : (isUnlocked ? '\u2606\u2606\u2606' : '\uD83D\uDD12');
+
+            node.innerHTML =
+                '<div class="node-icon">' + level.icon + '</div>' +
+                '<div class="node-info">' +
+                    '<div class="node-title">' + level.title + '</div>' +
+                    '<div class="node-desc">' + level.desc + '</div>' +
+                '</div>' +
+                '<div class="node-stars">' + starsHtml + '</div>';
+
+            if (isUnlocked) {
+                (function(lv) {
+                    node.addEventListener('click', function() { sndClick(); startLevel(lv); });
+                })(level);
+            }
+
+            container.appendChild(node);
+        }
+    }
+
+    function shuffle(arr) {
+        var a = arr.slice(0);
+        for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        return a;
+    }
+
+    function generateTraps(word, count) {
+        var traps = [];
+        var wordLetters = word.split('');
+        var pool = TRAP_LETTERS.split('');
+        var safety = 0;
+        while (traps.length < count && safety < 200) {
+            safety++;
+            var r = pool[Math.floor(Math.random() * pool.length)];
+            var inWord = false;
+            for (var j = 0; j < wordLetters.length; j++) {
+                if (wordLetters[j] === r) { inWord = true; break; }
+            }
+            if (inWord) continue;
+            var already = false;
+            for (var k = 0; k < traps.length; k++) {
+                if (traps[k] === r) { already = true; break; }
+            }
+            if (!already) traps.push(r);
+        }
+        return traps;
+    }
+
+    function startLevel(level) {
+        currentLevel = level;
+        roundScore = 0;
+        roundIndex = 0;
+
+        var pool = level.words.slice(0);
+        roundWords = shuffle(pool).slice(0, level.wordsPerRound);
+
+        document.getElementById('level-title').textContent = level.icon + ' ' + level.title;
+        showScreen('game');
+        sndLevelStart();
+        newRound();
+    }
+
+    function newRound() {
+        answered = false;
+        resetting = false;
+        var wordObj = roundWords[roundIndex];
+        currentWord = wordObj.w;
+        currentEmoji = wordObj.e;
+
+        answerSlots = [];
+        var wordLetters = currentWord.split('');
+        var trapLetters = generateTraps(currentWord, currentLevel.traps);
+        var allLetters = wordLetters.concat(trapLetters);
+        tiles = shuffle(allLetters);
+        tileUsed = [];
+        for (var i = 0; i < tiles.length; i++) {
+            tileUsed.push(false);
+        }
+
+        document.getElementById('round-info').textContent = (roundIndex + 1) + ' / ' + currentLevel.wordsPerRound;
+        document.getElementById('game-score').textContent = '\u2705 ' + roundScore;
+        document.getElementById('progress-bar').style.width = ((roundIndex / currentLevel.wordsPerRound) * 100) + '%';
+
+        var emojiEl = document.getElementById('emoji-display');
+        emojiEl.textContent = currentEmoji;
+        emojiEl.className = 'emoji-display emoji-anim';
+        setTimeout(function() { removeClass(emojiEl, 'emoji-anim'); }, 500);
+
+        document.getElementById('message').textContent = '';
+        document.getElementById('message').className = 'message';
+        document.getElementById('next-btn').style.display = 'none';
+
+        renderAnswerSlots();
+        renderTiles();
+    }
+
+    function renderAnswerSlots() {
+        var container = document.getElementById('answer-row');
+        container.innerHTML = '';
+        for (var i = 0; i < currentWord.length; i++) {
+            var slot = document.createElement('div');
+            slot.className = 'answer-slot';
+            if (i < answerSlots.length) {
+                addClass(slot, 'filled');
+                slot.textContent = answerSlots[i].letter;
+            }
+            container.appendChild(slot);
+        }
+    }
+
+    function renderTiles() {
+        var container = document.getElementById('tiles-row');
+        container.innerHTML = '';
+        var wordLetters = currentWord.split('');
+        for (var i = 0; i < tiles.length; i++) {
+            var btn = document.createElement('button');
+            btn.className = 'letter-tile';
+            btn.textContent = tiles[i];
+
+            var isTrap = true;
+            for (var j = 0; j < wordLetters.length; j++) {
+                if (wordLetters[j] === tiles[i]) {
+                    isTrap = false;
+                    wordLetters.splice(j, 1);
+                    break;
+                }
+            }
+            if (isTrap) addClass(btn, 'trap');
+
+            if (tileUsed[i]) {
+                addClass(btn, 'used');
+                btn.disabled = true;
+            }
+
+            (function(idx) {
+                btn.addEventListener('click', function() { handleTileClick(idx); });
+            })(i);
+
+            container.appendChild(btn);
+        }
+    }
+
+    function handleTileClick(idx) {
+        if (answered || resetting) return;
+        if (tileUsed[idx]) return;
+        if (answerSlots.length >= currentWord.length) return;
+
+        sndTile();
+        tileUsed[idx] = true;
+        answerSlots.push({ letter: tiles[idx], tileIndex: idx });
+
+        renderAnswerSlots();
+        renderTiles();
+
+        if (answerSlots.length === currentWord.length) {
+            checkAnswer();
+        }
+    }
+
+    function handleUndo() {
+        if (answered || resetting) return;
+        if (answerSlots.length === 0) return;
+        sndClick();
+        var last = answerSlots.pop();
+        tileUsed[last.tileIndex] = false;
+        renderAnswerSlots();
+        renderTiles();
+        document.getElementById('message').textContent = '';
+        document.getElementById('message').className = 'message';
+    }
+
+    function checkAnswer() {
+        var built = '';
+        for (var i = 0; i < answerSlots.length; i++) {
+            built += answerSlots[i].letter;
+        }
+
+        var slots = document.getElementById('answer-row').childNodes;
+
+        if (built === currentWord) {
+            answered = true;
+            roundScore++;
+            for (var s = 0; s < slots.length; s++) {
+                slots[s].className = 'answer-slot filled correct';
+            }
+            document.getElementById('game-score').textContent = '\u2705 ' + roundScore;
+            var messageEl = document.getElementById('message');
+            messageEl.textContent = '\uD83C\uDF89 ' + currentWord + ' \u2014 правильно!';
+            messageEl.className = 'message correct';
+            sndCorrect();
+            var isLast = roundIndex >= currentLevel.wordsPerRound - 1;
+            var nextBtn = document.getElementById('next-btn');
+            nextBtn.textContent = isLast ? '\uD83C\uDFC1 Результат' : '\u27A1\uFE0F Дальше';
+            nextBtn.style.display = 'inline-block';
+        } else {
+            resetting = true;
+            for (var w = 0; w < slots.length; w++) {
+                slots[w].className = 'answer-slot filled wrong shake';
+            }
+            var msgEl = document.getElementById('message');
+            msgEl.textContent = '\uD83E\uDD14 Не то... попробуй снова!';
+            msgEl.className = 'message wrong';
+            sndWrong();
+            setTimeout(function() {
+                answerSlots = [];
+                for (var i2 = 0; i2 < tileUsed.length; i2++) tileUsed[i2] = false;
+                resetting = false;
+                renderAnswerSlots();
+                renderTiles();
+                var el = document.getElementById('message');
+                el.textContent = '';
+                el.className = 'message';
+            }, 1100);
+        }
+    }
+
+    function nextStep() {
+        sndClick();
+        roundIndex++;
+        if (roundIndex >= currentLevel.wordsPerRound) {
+            showResult();
+        } else {
+            newRound();
+        }
+    }
+
+    function calcStars(score, total) {
+        var pct = score / total;
+        if (pct >= 0.9) return 3;
+        if (pct >= 0.7) return 2;
+        if (pct >= 0.5) return 1;
+        return 0;
+    }
+
+    function showResult() {
+        var stars = calcStars(roundScore, currentLevel.wordsPerRound);
+        var prevStars = gameState.levels[currentLevel.id].stars;
+        if (stars > prevStars) {
+            gameState.levels[currentLevel.id].stars = stars;
+        }
+
+        if (stars > 0) {
+            var idx = -1;
+            for (var i = 0; i < LEVELS.length; i++) {
+                if (LEVELS[i].id === currentLevel.id) { idx = i; break; }
+            }
+            if (idx >= 0 && idx < LEVELS.length - 1) {
+                gameState.levels[LEVELS[idx + 1].id].unlocked = true;
+            }
+        }
+
+        saveState();
+
+        var icons = ['\uD83D\uDE22', '\uD83D\uDE42', '\uD83D\uDE0A', '\uD83E\uDD29'];
+        document.getElementById('result-icon').textContent = icons[stars];
+        document.getElementById('result-title').textContent = currentLevel.title;
+        document.getElementById('result-stars').textContent = repeatStr('\u2B50', stars) + repeatStr('\u2606', 3 - stars);
+        document.getElementById('result-score').textContent = roundScore + ' из ' + currentLevel.wordsPerRound + ' правильно';
+
+        var msgs = [
+            '\u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439 \u0435\u0449\u0451 \u0440\u0430\u0437\u043E\u043A!',
+            '\u041D\u0435\u043F\u043B\u043E\u0445\u043E! \u0422\u044B \u043C\u043E\u0436\u0435\u0448\u044C \u043B\u0443\u0447\u0448\u0435!',
+            '\u0417\u0434\u043E\u0440\u043E\u0432\u043E! \u041F\u043E\u0447\u0442\u0438 \u043E\u0442\u043B\u0438\u0447\u043D\u043E!',
+            '\u0422\u044B \u0441\u0443\u043F\u0435\u0440! \u041C\u043E\u043B\u043E\u0434\u0435\u0446!'
+        ];
+        document.getElementById('result-msg').textContent = msgs[stars];
+        document.getElementById('progress-bar').style.width = '100%';
+
+        showScreen('result');
+
+        if (stars > 0) sndStar();
+        if (stars >= 1 && currentLevel.isFinal) {
+            setTimeout(function() { showVictory(); }, 800);
+        }
+        if (stars === 3) spawnConfetti();
+    }
+
+    function showVictory() {
+        var total = getTotalStars();
+        var max = LEVELS.length * 3;
+        document.getElementById('victory-stars').textContent = '\u2B50 ' + total + ' / ' + max;
+        document.getElementById('victory-score').textContent = '\u0412\u0441\u0435 \u0443\u0440\u043E\u0432\u043D\u0438 \u043F\u0440\u043E\u0439\u0434\u0435\u043D\u044B!';
+        showScreen('victory');
+        sndVictory();
+        spawnConfetti();
+    }
+
+    function spawnConfetti() {
+        var container = document.getElementById('confetti-container');
+        var colors = ['#a29bfe','#6c5ce7','#fdcb6e','#00b894','#e74c3c','#74b9ff','#fd79a8','#55efc4'];
+        for (var i = 0; i < 80; i++) {
+            var c = document.createElement('div');
+            c.className = 'confetti';
+            c.style.left = Math.random() * 100 + '%';
+            c.style.background = colors[Math.floor(Math.random() * colors.length)];
+            c.style.width = (8 + Math.random() * 10) + 'px';
+            c.style.height = (8 + Math.random() * 10) + 'px';
+            c.style.borderRadius = Math.random() > 0.5 ? '50%' : '3px';
+            var dur = (2 + Math.random() * 3) + 's';
+            var del = (Math.random() * 2) + 's';
+            c.style.webkitAnimationDuration = dur;
+            c.style.animationDuration = dur;
+            c.style.webkitAnimationDelay = del;
+            c.style.animationDelay = del;
+            container.appendChild(c);
+        }
+        setTimeout(function() { container.innerHTML = ''; }, 6000);
+    }
+
+    document.getElementById('next-btn').addEventListener('click', nextStep);
+    document.getElementById('undo-btn').addEventListener('click', handleUndo);
+    document.getElementById('back-btn').addEventListener('click', function() { sndClick(); showScreen('map'); renderMap(); });
+    document.getElementById('result-map-btn').addEventListener('click', function() { sndClick(); showScreen('map'); renderMap(); });
+    document.getElementById('result-retry-btn').addEventListener('click', function() { sndClick(); startLevel(currentLevel); });
+    document.getElementById('victory-map-btn').addEventListener('click', function() { sndClick(); showScreen('map'); renderMap(); });
+
+    document.addEventListener('click', function firstClick() {
+        ensureAudio();
+        document.removeEventListener('click', firstClick);
+    });
+
+    renderMap();
+})();
+</script>
+</body>
+</html>
