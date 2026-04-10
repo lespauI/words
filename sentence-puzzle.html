@@ -1066,8 +1066,12 @@
         renderMap();
     });
 
-    document.body.addEventListener('touchstart', function() { ensureAudio(); }, { once: true });
-    document.body.addEventListener('click', function() { ensureAudio(); }, { once: true });
+    var audioStarted = false;
+    function startAudioOnce() {
+        if (!audioStarted) { audioStarted = true; ensureAudio(); }
+    }
+    document.body.addEventListener('touchstart', startAudioOnce);
+    document.body.addEventListener('click', startAudioOnce);
 
     renderMap();
 })();
