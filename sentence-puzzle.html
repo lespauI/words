@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Собери фразу</title>
+    <style>
+        * { margin: 0; padding: 0; -webkit-box-sizing: border-box; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: -webkit-linear-gradient(315deg, #f6d365 0%, #fda085 35%, #f093fb 70%, #c471ed 100%);
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 35%, #f093fb 70%, #c471ed 100%);
+            min-height: 100vh;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .screen { display: none; width: 94%; max-width: 540px; }
+        .screen.active { display: block; }
+
+        .card {
+            background: #fff;
+            border-radius: 32px;
+            padding: 32px 24px;
+            -webkit-box-shadow: 0 16px 48px rgba(0,0,0,0.2);
+            box-shadow: 0 16px 48px rgba(0,0,0,0.2);
+            text-align: center;
+            border: 3px solid #f9e6ff;
+        }
+
+        h1 { font-size: 26px; color: #c471ed; margin-bottom: 4px; }
+        h2 { font-size: 22px; color: #555; margin-bottom: 16px; }
+
+        .subtitle { font-size: 15px; color: #b0a0c0; margin-bottom: 20px; }
+
+        .map-path {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-orient: vertical;
+            -webkit-flex-direction: column;
+            flex-direction: column;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            padding: 12px 0;
+            max-height: 55vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .map-node {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            padding: 14px 18px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+            cursor: pointer;
+            -webkit-transition: all 0.2s;
+            transition: all 0.2s;
+            background: #fdf5ff;
+            border: 3px solid #f0d8ff;
+        }
+
+        .map-node.locked { opacity: 0.4; cursor: default; }
+
+        .map-node.current {
+            border-color: #c471ed;
+            background: #f8ebff;
+            -webkit-box-shadow: 0 4px 20px rgba(196,113,237,0.3);
+            box-shadow: 0 4px 20px rgba(196,113,237,0.3);
+            -webkit-animation: pulse-border 2s ease-in-out infinite;
+            animation: pulse-border 2s ease-in-out infinite;
+        }
+
+        @-webkit-keyframes pulse-border {
+            0%,100% { -webkit-box-shadow: 0 4px 20px rgba(196,113,237,0.25); box-shadow: 0 4px 20px rgba(196,113,237,0.25); }
+            50% { -webkit-box-shadow: 0 4px 28px rgba(196,113,237,0.5); box-shadow: 0 4px 28px rgba(196,113,237,0.5); }
+        }
+        @keyframes pulse-border {
+            0%,100% { box-shadow: 0 4px 20px rgba(196,113,237,0.25); }
+            50% { box-shadow: 0 4px 28px rgba(196,113,237,0.5); }
+        }
+
+        .map-node.completed { border-color: #00b894; background: #f0faf6; }
+        .map-node.final-node { border-color: #fdcb6e; background: #fffdf5; }
+        .map-node.final-node.completed { border-color: #f39c12; background: #fff9e6; }
+
+        .map-connector { width: 4px; height: 18px; background: #f0d8ee; border-radius: 2px; margin: 0 auto; }
+        .map-connector.done { background: #00b894; }
+
+        .node-icon { font-size: 36px; width: 52px; height: 52px; line-height: 52px; text-align: center; -webkit-flex-shrink: 0; flex-shrink: 0; margin-right: 12px; }
+        .node-info { text-align: left; -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; }
+        .node-title { font-weight: 700; font-size: 15px; color: #333; }
+        .node-desc { font-size: 12px; color: #999; margin-top: 2px; }
+        .node-stars { font-size: 20px; -webkit-flex-shrink: 0; flex-shrink: 0; letter-spacing: 2px; margin-left: 8px; }
+
+        .level-header {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            -webkit-box-pack: justify;
+            -webkit-justify-content: space-between;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .icon-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            text-align: center;
+            line-height: 48px;
+            -webkit-transition: all 0.2s;
+            transition: all 0.2s;
+        }
+
+        .back-btn { background: #f8ebff; color: #c471ed; }
+
+        .score-badge {
+            background: #f8ebff;
+            color: #c471ed;
+            font-weight: 700;
+            font-size: 16px;
+            padding: 8px 16px;
+            border-radius: 16px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 12px;
+            background: #f8ebff;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: -webkit-linear-gradient(left, #c471ed, #f093fb);
+            background: linear-gradient(to right, #c471ed, #f093fb);
+            border-radius: 6px;
+            -webkit-transition: width 0.4s ease;
+            transition: width 0.4s ease;
+        }
+
+        .round-info { font-size: 14px; color: #b0a0c0; margin-bottom: 10px; }
+
+        .answer-area {
+            min-height: 64px;
+            background: #f8f5ff;
+            border: 3px dashed #c471ed;
+            border-radius: 20px;
+            padding: 12px;
+            margin-bottom: 16px;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-flex-wrap: wrap;
+            flex-wrap: wrap;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            min-height: 72px;
+            -webkit-transition: border-color 0.3s, background 0.3s;
+            transition: border-color 0.3s, background 0.3s;
+        }
+
+        .answer-area.has-words { border-style: solid; border-color: #a29bfe; }
+        .answer-area.correct { border-color: #00b894; background: #f0faf6; }
+        .answer-area.wrong { border-color: #e74c3c; background: #fdeaea; }
+
+        .answer-placeholder {
+            color: #d0c0e0;
+            font-size: 16px;
+        }
+
+        .word-tile {
+            display: inline-block;
+            padding: 10px 18px;
+            font-size: 20px;
+            font-weight: 700;
+            background: #fff;
+            border: 3px solid #e0d0f0;
+            border-radius: 16px;
+            -webkit-box-shadow: 0 4px 0 #d0c0e0;
+            box-shadow: 0 4px 0 #d0c0e0;
+            cursor: pointer;
+            margin: 5px;
+            -webkit-transition: all 0.15s;
+            transition: all 0.15s;
+            -webkit-tap-highlight-color: transparent;
+            min-height: 48px;
+            line-height: 1.2;
+            vertical-align: middle;
+        }
+
+        .word-tile:active {
+            -webkit-transform: translateY(2px);
+            transform: translateY(2px);
+            -webkit-box-shadow: 0 2px 0 #d0c0e0;
+            box-shadow: 0 2px 0 #d0c0e0;
+        }
+
+        .word-tile.in-answer {
+            background: #f0ebff;
+            border-color: #a29bfe;
+            -webkit-box-shadow: 0 3px 0 #9080ee;
+            box-shadow: 0 3px 0 #9080ee;
+            color: #6c5ce7;
+        }
+
+        .word-tile.correct-tile {
+            background: #e8f8f0;
+            border-color: #00b894;
+            color: #00b894;
+            -webkit-box-shadow: 0 3px 0 #00a884;
+            box-shadow: 0 3px 0 #00a884;
+        }
+
+        .word-tile.wrong-tile {
+            background: #fdeaea;
+            border-color: #e74c3c;
+            color: #e74c3c;
+        }
+
+        @-webkit-keyframes shake {
+            0%,100% { -webkit-transform: translateX(0); }
+            20% { -webkit-transform: translateX(-10px); }
+            40% { -webkit-transform: translateX(10px); }
+            60% { -webkit-transform: translateX(-7px); }
+            80% { -webkit-transform: translateX(7px); }
+        }
+        @keyframes shake {
+            0%,100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-7px); }
+            80% { transform: translateX(7px); }
+        }
+
+        @-webkit-keyframes pop {
+            0% { -webkit-transform: scale(1); }
+            50% { -webkit-transform: scale(1.06); }
+            100% { -webkit-transform: scale(1); }
+        }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+
+        .shake { -webkit-animation: shake 0.45s ease; animation: shake 0.45s ease; }
+        .pop { -webkit-animation: pop 0.35s ease; animation: pop 0.35s ease; }
+
+        .word-bank {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-flex-wrap: wrap;
+            flex-wrap: wrap;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            min-height: 60px;
+            margin-bottom: 12px;
+        }
+
+        .message { font-size: 20px; font-weight: 700; min-height: 32px; margin-bottom: 10px; }
+        .message.correct { color: #00b894; }
+        .message.wrong { color: #e74c3c; }
+
+        .btn-big {
+            padding: 14px 36px;
+            font-size: 18px;
+            font-weight: 700;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            -webkit-transition: all 0.2s;
+            transition: all 0.2s;
+            display: inline-block;
+            -webkit-box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+            box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+            margin: 4px;
+        }
+
+        .btn-primary { background: #c471ed; color: #fff; }
+        .btn-secondary { background: #f0d8ff; color: #c471ed; }
+        .btn-success { background: #00b894; color: #fff; }
+
+        .next-btn { display: none; }
+
+        .result-icon { font-size: 72px; margin: 12px 0; }
+        .result-stars { font-size: 48px; margin: 12px 0; letter-spacing: 6px; }
+        .result-score { font-size: 20px; color: #555; margin-bottom: 6px; }
+        .result-msg { font-size: 17px; color: #b0a0c0; margin-bottom: 24px; }
+
+        .result-actions {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            -webkit-flex-wrap: wrap;
+            flex-wrap: wrap;
+        }
+
+        .victory-trophy {
+            font-size: 88px;
+            margin: 12px 0;
+            -webkit-animation: trophy-bounce 1s ease infinite;
+            animation: trophy-bounce 1s ease infinite;
+        }
+
+        @-webkit-keyframes trophy-bounce {
+            0%,100% { -webkit-transform: translateY(0) rotate(0); }
+            25% { -webkit-transform: translateY(-12px) rotate(-5deg); }
+            75% { -webkit-transform: translateY(-12px) rotate(5deg); }
+        }
+        @keyframes trophy-bounce {
+            0%,100% { transform: translateY(0) rotate(0); }
+            25% { transform: translateY(-12px) rotate(-5deg); }
+            75% { transform: translateY(-12px) rotate(5deg); }
+        }
+
+        .confetti-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            overflow: hidden;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            -webkit-animation: confetti-fall linear forwards;
+            animation: confetti-fall linear forwards;
+        }
+
+        @-webkit-keyframes confetti-fall {
+            to { top: 110vh; -webkit-transform: rotate(720deg); }
+        }
+        @keyframes confetti-fall {
+            to { top: 110vh; transform: rotate(720deg); }
+        }
+
+        .total-stars-badge {
+            display: inline-block;
+            background: #fdcb6e;
+            color: #d35400;
+            font-weight: 700;
+            font-size: 16px;
+            padding: 6px 18px;
+            border-radius: 24px;
+            margin-bottom: 16px;
+            -webkit-box-shadow: 0 3px 0 #e6b43a;
+            box-shadow: 0 3px 0 #e6b43a;
+        }
+
+        .mascot {
+            font-size: 64px;
+            margin-bottom: 4px;
+            -webkit-animation: mascot-wave 3s ease-in-out infinite;
+            animation: mascot-wave 3s ease-in-out infinite;
+        }
+
+        @-webkit-keyframes mascot-wave {
+            0%,100% { -webkit-transform: rotate(0); }
+            25% { -webkit-transform: rotate(-8deg); }
+            75% { -webkit-transform: rotate(8deg); }
+        }
+        @keyframes mascot-wave {
+            0%,100% { transform: rotate(0); }
+            25% { transform: rotate(-8deg); }
+            75% { transform: rotate(8deg); }
+        }
+
+        .sound-toggle {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 100;
+        }
+
+        .home-link {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 10px 24px;
+            background: #f0d8ff;
+            color: #c471ed;
+            font-weight: 700;
+            font-size: 16px;
+            border-radius: 16px;
+            text-decoration: none;
+            -webkit-box-shadow: 0 3px 0 #d8b8f0;
+            box-shadow: 0 3px 0 #d8b8f0;
+        }
+    </style>
+</head>
+<body>
+
+<button class="icon-btn sound-toggle" id="sound-toggle" title="Звук">&#x1F50A;</button>
+
+<div class="screen active" id="screen-map">
+    <div class="card">
+        <div class="mascot">&#x1F98A;</div>
+        <h1>&#x1F4DD; Собери фразу!</h1>
+        <div class="subtitle">Расставь слова в правильном порядке!</div>
+        <div class="total-stars-badge" id="total-stars-badge"></div>
+        <div class="map-path" id="map-path"></div>
+        <a href="index.html" class="home-link">&#x1F3E0; На главную</a>
+    </div>
+</div>
+
+<div class="screen" id="screen-game">
+    <div class="card">
+        <div class="level-header">
+            <button class="icon-btn back-btn" id="back-btn">&#x1F3E0;</button>
+            <div id="level-title" style="font-weight:700;font-size:16px;color:#c471ed;"></div>
+            <div class="score-badge" id="game-score"></div>
+        </div>
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="round-info" id="round-info"></div>
+        <div class="answer-area" id="answer-area">
+            <span class="answer-placeholder" id="answer-placeholder">Нажимай слова снизу &#x2193;</span>
+        </div>
+        <div class="word-bank" id="word-bank"></div>
+        <div class="message" id="message"></div>
+        <button class="btn-big btn-primary next-btn" id="next-btn">&#x27A1;&#xFE0F; Дальше</button>
+    </div>
+</div>
+
+<div class="screen" id="screen-result">
+    <div class="card">
+        <div class="mascot">&#x1F98A;</div>
+        <div class="result-icon" id="result-icon"></div>
+        <h2 id="result-title"></h2>
+        <div class="result-stars" id="result-stars"></div>
+        <div class="result-score" id="result-score"></div>
+        <div class="result-msg" id="result-msg"></div>
+        <div class="result-actions">
+            <button class="btn-big btn-secondary" id="result-map-btn">&#x1F5FA;&#xFE0F; Карта</button>
+            <button class="btn-big btn-success" id="result-retry-btn">&#x1F504; Ещё раз</button>
+        </div>
+    </div>
+</div>
+
+<div class="screen" id="screen-victory">
+    <div class="card">
+        <div class="victory-trophy">&#x1F3C6;</div>
+        <h1>Ура! Победа!</h1>
+        <div class="result-msg" style="margin-top:12px;">Ты прошёл все уровни и стал мастером слова!</div>
+        <div class="result-stars" id="victory-stars"></div>
+        <div class="result-score" id="victory-score"></div>
+        <button class="btn-big btn-primary" id="victory-map-btn" style="margin-top:16px;">&#x1F5FA;&#xFE0F; К карте</button>
+    </div>
+</div>
+
+<div class="confetti-container" id="confetti-container"></div>
+
+<script>
+(function() {
+    "use strict";
+
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    var audioCtx = null;
+    var soundEnabled = true;
+
+    function ensureAudio() {
+        if (!audioCtx && AudioCtx) audioCtx = new AudioCtx();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, duration, type, vol) {
+        if (!soundEnabled || !audioCtx) return;
+        try {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(vol || 0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(0);
+            osc.stop(audioCtx.currentTime + duration);
+        } catch(e) {}
+    }
+
+    function sndCorrect() {
+        playTone(523, 0.12, 'sine', 0.25);
+        setTimeout(function() { playTone(659, 0.12, 'sine', 0.25); }, 80);
+        setTimeout(function() { playTone(784, 0.2, 'sine', 0.25); }, 160);
+    }
+
+    function sndWrong() {
+        playTone(300, 0.15, 'square', 0.15);
+        setTimeout(function() { playTone(250, 0.25, 'square', 0.12); }, 120);
+    }
+
+    function sndClick() {
+        playTone(880, 0.06, 'sine', 0.12);
+    }
+
+    function sndStar() {
+        var notes = [523, 659, 784, 1047];
+        for (var i = 0; i < notes.length; i++) {
+            (function(n, delay) {
+                setTimeout(function() { playTone(n, 0.2, 'sine', 0.2); }, delay);
+            })(notes[i], i * 120);
+        }
+    }
+
+    function sndVictory() {
+        var notes = [523, 659, 784, 880, 1047, 1175, 1319, 1568];
+        for (var i = 0; i < notes.length; i++) {
+            (function(n, delay) {
+                setTimeout(function() { playTone(n, 0.25, 'triangle', 0.2); }, delay);
+            })(notes[i], i * 100);
+        }
+    }
+
+    function sndLevelStart() {
+        playTone(440, 0.1, 'sine', 0.15);
+        setTimeout(function() { playTone(554, 0.1, 'sine', 0.15); }, 80);
+        setTimeout(function() { playTone(659, 0.15, 'sine', 0.18); }, 160);
+    }
+
+    function sndPlace() {
+        playTone(660, 0.08, 'sine', 0.15);
+    }
+
+    var toggleBtn = document.getElementById('sound-toggle');
+    toggleBtn.addEventListener('click', function() {
+        soundEnabled = !soundEnabled;
+        toggleBtn.innerHTML = soundEnabled ? '&#x1F50A;' : '&#x1F507;';
+    });
+
+    var LEVELS = [
+        {
+            id: 'sp1', title: 'Три слова', desc: '3 слова', icon: '&#x1F423;',
+            sentences: [
+                ['Кот','пьёт','молоко'],
+                ['Собака','любит','мяч'],
+                ['Мама','варит','суп'],
+                ['Папа','читает','книгу'],
+                ['Птица','поёт','песню'],
+                ['Рыба','плывёт','быстро'],
+                ['Солнце','светит','ярко'],
+                ['Дети','любят','мороженое'],
+                ['Ёжик','несёт','яблоко'],
+                ['Заяц','ест','морковку']
+            ],
+            wordsPerRound: 10
+        },
+        {
+            id: 'sp2', title: 'Четыре слова', desc: '4 слова', icon: '&#x1F425;',
+            sentences: [
+                ['Кот','сидит','на','диване'],
+                ['Собака','бежит','за','мячом'],
+                ['Мама','купила','красный','шар'],
+                ['Папа','едет','на','работу'],
+                ['Дети','играют','в','саду'],
+                ['Рыба','живёт','в','воде'],
+                ['Птица','летит','на','юг'],
+                ['Бабочка','сидит','на','цветке'],
+                ['Зайка','ест','сладкую','морковку'],
+                ['Мишка','любит','вкусный','мёд']
+            ],
+            wordsPerRound: 10
+        },
+        {
+            id: 'sp3', title: 'Пять слов', desc: '5 слов', icon: '&#x1F98B;',
+            sentences: [
+                ['Рыжий','кот','спит','на','подушке'],
+                ['Маленький','щенок','играет','с','мячом'],
+                ['Мама','испекла','вкусный','яблочный','пирог'],
+                ['Дети','пошли','гулять','в','парк'],
+                ['Бабушка','вяжет','тёплый','шерстяной','шарф'],
+                ['Лягушка','прыгнула','прямо','в','воду'],
+                ['Птица','свила','гнездо','на','дереве'],
+                ['Заяц','быстро','убегает','от','лисы'],
+                ['Снег','падает','на','зелёные','ёлки'],
+                ['Медведь','нашёл','большой','улей','мёда']
+            ],
+            wordsPerRound: 10
+        },
+        {
+            id: 'sp4', title: 'Длинные фразы', desc: '5 слов', icon: '&#x1F98A;',
+            sentences: [
+                ['Весной','расцветают','красивые','яркие','цветы'],
+                ['Дождик','капает','на','мою','ладошку'],
+                ['Маленький','котёнок','играет','с','клубком'],
+                ['Рыжая','лиса','бежит','через','лес'],
+                ['Дедушка','читает','нам','интересные','сказки'],
+                ['Белый','снег','падает','на','землю'],
+                ['Синяя','птица','летит','над','морем'],
+                ['Осенью','листья','падают','с','деревьев'],
+                ['Радуга','появилась','после','сильного','дождя'],
+                ['Ёжик','нашёл','гриб','под','ёлкой']
+            ],
+            wordsPerRound: 10
+        },
+        {
+            id: 'sp5', title: 'Шесть слов', desc: '6 слов', icon: '&#x1F31F;',
+            sentences: [
+                ['Кот','поймал','большую','рыбу','у','пруда'],
+                ['Мама','купила','красивое','платье','в','магазине'],
+                ['Дети','построили','замок','из','жёлтого','песка'],
+                ['Бабочка','летает','с','цветка','на','цветок'],
+                ['Зимой','медведь','крепко','спит','в','берлоге'],
+                ['Весёлый','щенок','бегал','по','зелёному','двору'],
+                ['Маленький','зайчонок','спрятался','под','большим','кустом'],
+                ['Папа','и','сын','пошли','удить','рыбу'],
+                ['Ёж','собирает','грибы','и','ягоды','осенью'],
+                ['Летом','мы','любим','купаться','в','речке']
+            ],
+            wordsPerRound: 10
+        },
+        {
+            id: 'sp6', title: 'Мастер слова', desc: '7 слов', icon: '&#x1F451;',
+            sentences: [
+                ['Наш','кот','любит','спать','под','тёплым','одеялом'],
+                ['Маленькая','девочка','нашла','котёнка','под','кустом','роз'],
+                ['Бабушка','испекла','вкусный','пирог','с','яблоками','нам'],
+                ['Утром','дети','весело','бегают','по','зелёной','поляне'],
+                ['Летом','мы','с','папой','ходим','в','лес'],
+                ['Белый','пушистый','снег','лежит','на','ветках','ёлки'],
+                ['Маленький','ёжик','собирал','грибы','в','тёмном','лесу'],
+                ['Медведь','проснулся','весной','и','вышел','из','берлоги'],
+                ['Зайчик','быстро','убегал','от','рыжей','хитрой','лисы'],
+                ['Весной','на','деревьях','расцветают','красивые','белые','цветы']
+            ],
+            wordsPerRound: 10,
+            isFinal: true
+        }
+    ];
+
+    var gameState = loadState();
+    var currentLevel = null;
+    var currentSentence = null;
+    var bankItems = [];
+    var answerItems = [];
+    var roundIndex = 0;
+    var roundScore = 0;
+    var answered = false;
+    var shuffledSentences = [];
+
+    function loadState() {
+        try {
+            var s = JSON.parse(localStorage.getItem('sentpuzzle_state'));
+            if (s && s.levels) return s;
+        } catch(e) {}
+        var levels = {};
+        for (var i = 0; i < LEVELS.length; i++) {
+            levels[LEVELS[i].id] = { stars: 0, unlocked: false };
+        }
+        levels[LEVELS[0].id].unlocked = true;
+        return { levels: levels };
+    }
+
+    function saveState() {
+        localStorage.setItem('sentpuzzle_state', JSON.stringify(gameState));
+    }
+
+    function showScreen(id) {
+        var screens = document.querySelectorAll('.screen');
+        for (var i = 0; i < screens.length; i++) {
+            screens[i].className = screens[i].className.replace(' active', '').replace('active', '');
+        }
+        var el = document.getElementById('screen-' + id);
+        if (el) el.className += ' active';
+    }
+
+    function getTotalStars() {
+        var total = 0;
+        for (var i = 0; i < LEVELS.length; i++) {
+            total += gameState.levels[LEVELS[i].id].stars;
+        }
+        return total;
+    }
+
+    function repeatStr(str, n) {
+        var result = '';
+        for (var i = 0; i < n; i++) result += str;
+        return result;
+    }
+
+    function addClass(el, cls) {
+        if ((' ' + el.className + ' ').indexOf(' ' + cls + ' ') === -1) {
+            el.className += ' ' + cls;
+        }
+    }
+
+    function removeClass(el, cls) {
+        el.className = el.className.replace(new RegExp('(^|\\s)' + cls + '(\\s|$)', 'g'), ' ').replace(/^\s+|\s+$/g, '');
+    }
+
+    function shuffle(arr) {
+        var a = arr.slice(0);
+        for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        return a;
+    }
+
+    function renderMap() {
+        var container = document.getElementById('map-path');
+        container.innerHTML = '';
+        var maxStars = LEVELS.length * 3;
+        var total = getTotalStars();
+        document.getElementById('total-stars-badge').textContent = '\u2B50 ' + total + ' / ' + maxStars;
+
+        for (var i = 0; i < LEVELS.length; i++) {
+            var level = LEVELS[i];
+            var ls = gameState.levels[level.id];
+            var isCompleted = ls.stars > 0;
+            var isUnlocked = ls.unlocked;
+            var isCurrent = isUnlocked && !isCompleted;
+
+            if (i > 0) {
+                var conn = document.createElement('div');
+                conn.className = 'map-connector' + (gameState.levels[LEVELS[i-1].id].stars > 0 ? ' done' : '');
+                container.appendChild(conn);
+            }
+
+            var node = document.createElement('div');
+            node.className = 'map-node';
+            if (level.isFinal) addClass(node, 'final-node');
+            if (!isUnlocked) addClass(node, 'locked');
+            else if (isCompleted) addClass(node, 'completed');
+            else if (isCurrent) addClass(node, 'current');
+
+            var starsHtml = isCompleted
+                ? repeatStr('\u2B50', ls.stars) + repeatStr('\u2606', 3 - ls.stars)
+                : (isUnlocked ? '\u2606\u2606\u2606' : '\uD83D\uDD12');
+
+            node.innerHTML =
+                '<div class="node-icon">' + level.icon + '</div>' +
+                '<div class="node-info">' +
+                    '<div class="node-title">' + level.title + '</div>' +
+                    '<div class="node-desc">' + level.desc + '</div>' +
+                '</div>' +
+                '<div class="node-stars">' + starsHtml + '</div>';
+
+            if (isUnlocked) {
+                (function(lv) {
+                    node.addEventListener('click', function() { sndClick(); startLevel(lv); });
+                })(level);
+            }
+
+            container.appendChild(node);
+        }
+    }
+
+    function startLevel(level) {
+        currentLevel = level;
+        roundScore = 0;
+        roundIndex = 0;
+        answered = false;
+        shuffledSentences = shuffle(level.sentences.slice(0));
+
+        document.getElementById('level-title').textContent = level.title;
+        showScreen('game');
+        sndLevelStart();
+        newRound();
+    }
+
+    function newRound() {
+        answered = false;
+        currentSentence = shuffledSentences[roundIndex];
+
+        var items = [];
+        for (var i = 0; i < currentSentence.length; i++) {
+            items.push({ word: currentSentence[i], idx: i });
+        }
+        bankItems = shuffle(items);
+        answerItems = [];
+
+        document.getElementById('round-info').textContent = 'Задание ' + (roundIndex + 1) + ' / ' + currentLevel.wordsPerRound;
+        document.getElementById('game-score').textContent = '\u2705 ' + roundScore;
+        document.getElementById('progress-bar').style.width = ((roundIndex / currentLevel.wordsPerRound) * 100) + '%';
+        document.getElementById('message').textContent = '';
+        document.getElementById('message').className = 'message';
+        document.getElementById('next-btn').style.display = 'none';
+
+        renderAnswerArea();
+        renderWordBank();
+    }
+
+    function renderAnswerArea() {
+        var area = document.getElementById('answer-area');
+        area.innerHTML = '';
+        area.className = 'answer-area';
+        if (answerItems.length > 0) {
+            addClass(area, 'has-words');
+        }
+
+        if (answerItems.length === 0) {
+            var ph = document.createElement('span');
+            ph.className = 'answer-placeholder';
+            ph.id = 'answer-placeholder';
+            ph.innerHTML = '\u041D\u0430\u0436\u0438\u043C\u0430\u0439 \u0441\u043B\u043E\u0432\u0430 \u0441\u043D\u0438\u0437\u0443 \u2193';
+            area.appendChild(ph);
+            return;
+        }
+
+        for (var i = 0; i < answerItems.length; i++) {
+            (function(item, pos) {
+                var tile = document.createElement('button');
+                tile.className = 'word-tile in-answer';
+                tile.textContent = item.word;
+                tile.addEventListener('click', function() {
+                    if (answered) return;
+                    sndClick();
+                    bankItems.push(item);
+                    answerItems.splice(pos, 1);
+                    renderAnswerArea();
+                    renderWordBank();
+                });
+                area.appendChild(tile);
+            })(answerItems[i], i);
+        }
+    }
+
+    function renderWordBank() {
+        var bank = document.getElementById('word-bank');
+        bank.innerHTML = '';
+
+        for (var i = 0; i < bankItems.length; i++) {
+            (function(item) {
+                var tile = document.createElement('button');
+                tile.className = 'word-tile';
+                tile.textContent = item.word;
+                tile.addEventListener('click', function() {
+                    if (answered) return;
+                    sndPlace();
+                    var idx = -1;
+                    for (var j = 0; j < bankItems.length; j++) {
+                        if (bankItems[j] === item) { idx = j; break; }
+                    }
+                    if (idx >= 0) bankItems.splice(idx, 1);
+                    answerItems.push(item);
+                    renderAnswerArea();
+                    renderWordBank();
+                    if (bankItems.length === 0) {
+                        checkAnswer();
+                    }
+                });
+                bank.appendChild(tile);
+            })(bankItems[i]);
+        }
+    }
+
+    function checkAnswer() {
+        answered = true;
+        var correct = true;
+        for (var i = 0; i < currentSentence.length; i++) {
+            if (!answerItems[i] || answerItems[i].word !== currentSentence[i]) {
+                correct = false;
+                break;
+            }
+        }
+
+        var area = document.getElementById('answer-area');
+        var messageEl = document.getElementById('message');
+
+        if (correct) {
+            roundScore++;
+            addClass(area, 'correct');
+            var tiles = area.querySelectorAll('.word-tile');
+            for (var t = 0; t < tiles.length; t++) {
+                removeClass(tiles[t], 'in-answer');
+                addClass(tiles[t], 'correct-tile');
+            }
+            addClass(area, 'pop');
+            messageEl.textContent = '\uD83C\uDF89 \u041F\u0440\u0430\u0432\u0438\u043B\u044C\u043D\u043E!';
+            messageEl.className = 'message correct';
+            sndCorrect();
+            document.getElementById('game-score').textContent = '\u2705 ' + roundScore;
+
+            var isLast = roundIndex >= currentLevel.wordsPerRound - 1;
+            var nextBtn = document.getElementById('next-btn');
+            nextBtn.innerHTML = isLast ? '\uD83C\uDFC1 \u0420\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442' : '\u27A1\uFE0F \u0414\u0430\u043B\u044C\u0448\u0435';
+            nextBtn.style.display = 'inline-block';
+        } else {
+            addClass(area, 'wrong');
+            var wrongTiles = area.querySelectorAll('.word-tile');
+            for (var wt = 0; wt < wrongTiles.length; wt++) {
+                addClass(wrongTiles[wt], 'wrong-tile');
+            }
+            addClass(area, 'shake');
+            messageEl.textContent = '\uD83E\uDD14 \u041D\u0435 \u0442\u0430\u043A... \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439 \u0435\u0449\u0451!';
+            messageEl.className = 'message wrong';
+            sndWrong();
+
+            setTimeout(function() {
+                answered = false;
+                var items = [];
+                for (var i = 0; i < currentSentence.length; i++) {
+                    items.push({ word: currentSentence[i], idx: i });
+                }
+                bankItems = shuffle(items);
+                answerItems = [];
+                document.getElementById('message').textContent = '';
+                document.getElementById('message').className = 'message';
+                renderAnswerArea();
+                renderWordBank();
+            }, 1500);
+        }
+    }
+
+    function nextStep() {
+        sndClick();
+        roundIndex++;
+        if (roundIndex >= currentLevel.wordsPerRound) {
+            showResult();
+        } else {
+            newRound();
+        }
+    }
+
+    function calcStars(score, total) {
+        var pct = score / total;
+        if (pct >= 0.9) return 3;
+        if (pct >= 0.7) return 2;
+        if (pct >= 0.5) return 1;
+        return 0;
+    }
+
+    function showResult() {
+        var stars = calcStars(roundScore, currentLevel.wordsPerRound);
+        var prevStars = gameState.levels[currentLevel.id].stars;
+
+        if (stars > prevStars) {
+            gameState.levels[currentLevel.id].stars = stars;
+        }
+
+        if (stars > 0) {
+            var idx = -1;
+            for (var i = 0; i < LEVELS.length; i++) {
+                if (LEVELS[i].id === currentLevel.id) { idx = i; break; }
+            }
+            if (idx >= 0 && idx < LEVELS.length - 1) {
+                gameState.levels[LEVELS[idx + 1].id].unlocked = true;
+            }
+        }
+
+        saveState();
+
+        var allDone = true;
+        for (var k = 0; k < LEVELS.length; k++) {
+            if (gameState.levels[LEVELS[k].id].stars === 0) { allDone = false; break; }
+        }
+
+        if (allDone) {
+            showVictory();
+            return;
+        }
+
+        var icons = ['\uD83D\uDE22','\uD83D\uDE42','\uD83D\uDE0A','\uD83E\uDD29'];
+        document.getElementById('result-icon').textContent = icons[Math.min(stars, 3)];
+        document.getElementById('result-title').textContent = currentLevel.title;
+        document.getElementById('result-stars').textContent = repeatStr('\u2B50', stars) + repeatStr('\u2606', 3 - stars);
+        document.getElementById('result-score').textContent = roundScore + ' из ' + currentLevel.wordsPerRound + ' правильно';
+
+        var msgs = [
+            'Попробуй ещё разок!',
+            'Хорошо, но можно лучше!',
+            'Отлично!',
+            'Ты настоящий мастер слова!'
+        ];
+        document.getElementById('result-msg').textContent = msgs[Math.min(stars, 3)];
+
+        showScreen('result');
+        if (stars >= 2) { spawnConfetti(); sndStar(); }
+    }
+
+    function showVictory() {
+        var total = getTotalStars();
+        var maxStars = LEVELS.length * 3;
+        document.getElementById('victory-stars').textContent = repeatStr('\u2B50', total) + repeatStr('\u2606', maxStars - total);
+        document.getElementById('victory-score').textContent = total + ' из ' + maxStars + ' звёзд';
+        showScreen('victory');
+        spawnConfetti();
+        sndVictory();
+    }
+
+    function spawnConfetti() {
+        var container = document.getElementById('confetti-container');
+        container.innerHTML = '';
+        var colors = ['#6c5ce7','#fd79a8','#00b894','#fdcb6e','#e74c3c','#74b9ff','#a29bfe','#c471ed'];
+        for (var i = 0; i < 60; i++) {
+            var el = document.createElement('div');
+            el.className = 'confetti';
+            el.style.left = (Math.random() * 100) + '%';
+            el.style.background = colors[Math.floor(Math.random() * colors.length)];
+            el.style.width = (6 + Math.random() * 8) + 'px';
+            el.style.height = (6 + Math.random() * 8) + 'px';
+            el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+            var dur = 1.5 + Math.random() * 2;
+            el.style.webkitAnimationDuration = dur + 's';
+            el.style.animationDuration = dur + 's';
+            el.style.webkitAnimationDelay = (Math.random() * 1.5) + 's';
+            el.style.animationDelay = (Math.random() * 1.5) + 's';
+            container.appendChild(el);
+        }
+        setTimeout(function() { container.innerHTML = ''; }, 5000);
+    }
+
+    document.getElementById('next-btn').addEventListener('click', nextStep);
+
+    document.getElementById('back-btn').addEventListener('click', function() {
+        sndClick();
+        showScreen('map');
+        renderMap();
+    });
+
+    document.getElementById('result-map-btn').addEventListener('click', function() {
+        sndClick();
+        showScreen('map');
+        renderMap();
+    });
+
+    document.getElementById('result-retry-btn').addEventListener('click', function() {
+        sndClick();
+        startLevel(currentLevel);
+    });
+
+    document.getElementById('victory-map-btn').addEventListener('click', function() {
+        sndClick();
+        showScreen('map');
+        renderMap();
+    });
+
+    document.body.addEventListener('touchstart', function() { ensureAudio(); }, { once: true });
+    document.body.addEventListener('click', function() { ensureAudio(); }, { once: true });
+
+    renderMap();
+})();
+</script>
+</body>
+</html>
