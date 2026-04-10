@@ -433,7 +433,7 @@
 
 <div class="screen active" id="screen-map">
     <div class="card">
-        <div class="mascot">&#x1F98A;</div>
+        <div class="mascot">&#x1F43E;</div>
         <h1>&#x1F4DD; Собери фразу!</h1>
         <div class="subtitle">Расставь слова в правильном порядке!</div>
         <div class="total-stars-badge" id="total-stars-badge"></div>
@@ -464,7 +464,7 @@
 
 <div class="screen" id="screen-result">
     <div class="card">
-        <div class="mascot">&#x1F98A;</div>
+        <div class="mascot">&#x1F43E;</div>
         <div class="result-icon" id="result-icon"></div>
         <h2 id="result-title"></h2>
         <div class="result-stars" id="result-stars"></div>
@@ -602,7 +602,7 @@
             wordsPerRound: 10
         },
         {
-            id: 'sp3', title: 'Пять слов', desc: '5 слов', icon: '&#x1F98B;',
+            id: 'sp3', title: 'Пять слов', desc: '5 слов', icon: '&#x1F41B;',
             sentences: [
                 ['Рыжий','кот','спит','на','подушке'],
                 ['Маленький','щенок','играет','с','мячом'],
@@ -618,7 +618,7 @@
             wordsPerRound: 10
         },
         {
-            id: 'sp4', title: 'Длинные фразы', desc: '5 слов', icon: '&#x1F98A;',
+            id: 'sp4', title: 'Длинные фразы', desc: '5 слов', icon: '&#x1F43E;',
             sentences: [
                 ['Весной','расцветают','красивые','яркие','цветы'],
                 ['Дождик','капает','на','мою','ладошку'],
@@ -923,7 +923,7 @@
                 addClass(wrongTiles[wt], 'wrong-tile');
             }
             addClass(area, 'shake');
-            messageEl.textContent = '\uD83E\uDD14 \u041D\u0435 \u0442\u0430\u043A... \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439 \u0435\u0449\u0451!';
+            messageEl.textContent = '\uD83D\uDCAD \u041D\u0435 \u0442\u0430\u043A... \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439 \u0435\u0449\u0451!';
             messageEl.className = 'message wrong';
             sndWrong();
 
@@ -991,7 +991,7 @@
             return;
         }
 
-        var icons = ['\uD83D\uDE22','\uD83D\uDE42','\uD83D\uDE0A','\uD83E\uDD29'];
+        var icons = ['\uD83D\uDE22','\uD83D\uDE42','\uD83D\uDE0A','\uD83D\uDE03'];
         document.getElementById('result-icon').textContent = icons[Math.min(stars, 3)];
         document.getElementById('result-title').textContent = currentLevel.title;
         document.getElementById('result-stars').textContent = repeatStr('\u2B50', stars) + repeatStr('\u2606', 3 - stars);
