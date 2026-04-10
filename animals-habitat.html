@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Кто где живёт?</title>
+    <title>&#x0413;&#x0434;&#x0435; &#x0436;&#x0438;&#x0432;&#x0451;&#x0442; &#x0437;&#x0432;&#x0435;&#x0440;&#x044C;?</title>
     <style>
         * { margin: 0; padding: 0; -webkit-box-sizing: border-box; box-sizing: border-box; }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: -webkit-linear-gradient(315deg, #00b894 0%, #00cec9 50%, #55efc4 100%);
-            background: linear-gradient(135deg, #00b894 0%, #00cec9 50%, #55efc4 100%);
+            background: -webkit-linear-gradient(315deg, #55efc4 0%, #00b894 40%, #00cec9 100%);
+            background: linear-gradient(135deg, #55efc4 0%, #00b894 40%, #00cec9 100%);
             min-height: 100vh;
             display: -webkit-box;
             display: -webkit-flex;
@@ -41,7 +41,7 @@
         h1 { font-size: 28px; color: #00b894; margin-bottom: 4px; }
         h2 { font-size: 22px; color: #555; margin-bottom: 16px; }
 
-        .subtitle { font-size: 15px; color: #90c8b8; margin-bottom: 20px; }
+        .subtitle { font-size: 15px; color: #80c8b0; margin-bottom: 20px; }
 
         .map-path {
             display: -webkit-box;
@@ -73,15 +73,15 @@
             cursor: pointer;
             -webkit-transition: all 0.2s;
             transition: all 0.2s;
-            background: #f5fdfb;
-            border: 3px solid #d0f5ea;
+            background: #f0faf6;
+            border: 3px solid #c8ede0;
         }
 
         .map-node.locked { opacity: 0.4; cursor: default; }
 
         .map-node.current {
             border-color: #00b894;
-            background: #e8faf4;
+            background: #e0f7ef;
             -webkit-box-shadow: 0 4px 20px rgba(0,184,148,0.25);
             box-shadow: 0 4px 20px rgba(0,184,148,0.25);
             -webkit-animation: pulse-border 2s ease-in-out infinite;
@@ -90,18 +90,18 @@
 
         @-webkit-keyframes pulse-border {
             0%,100% { -webkit-box-shadow: 0 4px 20px rgba(0,184,148,0.25); box-shadow: 0 4px 20px rgba(0,184,148,0.25); }
-            50% { -webkit-box-shadow: 0 4px 28px rgba(0,184,148,0.45); box-shadow: 0 4px 28px rgba(0,184,148,0.45); }
+            50% { -webkit-box-shadow: 0 4px 28px rgba(0,184,148,0.5); box-shadow: 0 4px 28px rgba(0,184,148,0.5); }
         }
         @keyframes pulse-border {
             0%,100% { -webkit-box-shadow: 0 4px 20px rgba(0,184,148,0.25); box-shadow: 0 4px 20px rgba(0,184,148,0.25); }
-            50% { -webkit-box-shadow: 0 4px 28px rgba(0,184,148,0.45); box-shadow: 0 4px 28px rgba(0,184,148,0.45); }
+            50% { -webkit-box-shadow: 0 4px 28px rgba(0,184,148,0.5); box-shadow: 0 4px 28px rgba(0,184,148,0.5); }
         }
 
-        .map-node.completed { border-color: #00b894; background: #e8faf4; }
+        .map-node.completed { border-color: #00b894; background: #e0f7ef; }
         .map-node.final-node { border-color: #fdcb6e; background: #fffdf5; }
         .map-node.final-node.completed { border-color: #f39c12; background: #fff9e6; }
 
-        .map-connector { width: 4px; height: 18px; background: #d0f5ea; border-radius: 2px; margin: 0 auto; }
+        .map-connector { width: 4px; height: 18px; background: #c8ede0; border-radius: 2px; margin: 0 auto; }
         .map-connector.done { background: #00b894; }
 
         .node-icon {
@@ -146,10 +146,10 @@
             transition: all 0.2s;
         }
 
-        .back-btn { background: #e8faf4; color: #00b894; }
+        .back-btn { background: #e0f7ef; color: #00b894; }
 
         .score-badge {
-            background: #e8faf4;
+            background: #e0f7ef;
             color: #00b894;
             font-weight: 700;
             font-size: 16px;
@@ -160,7 +160,7 @@
         .progress-bar-container {
             width: 100%;
             height: 12px;
-            background: #e0f8f0;
+            background: #d0f5ea;
             border-radius: 6px;
             margin-bottom: 20px;
             overflow: hidden;
@@ -174,30 +174,28 @@
             transition: width 0.4s ease;
         }
 
-        .round-info { font-size: 14px; color: #90c8b8; margin-bottom: 8px; }
+        .round-info { font-size: 14px; color: #80c8b0; margin-bottom: 10px; }
 
         .animal-display {
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
 
         .animal-emoji {
-            font-size: 90px;
-            line-height: 1.1;
+            font-size: 88px;
+            line-height: 1;
             display: block;
             margin-bottom: 8px;
-            -webkit-animation: bounce-in 0.4s ease;
-            animation: bounce-in 0.4s ease;
+            -webkit-animation: animal-bounce 2s ease-in-out infinite;
+            animation: animal-bounce 2s ease-in-out infinite;
         }
 
-        @-webkit-keyframes bounce-in {
-            0% { -webkit-transform: scale(0.5); opacity: 0; }
-            70% { -webkit-transform: scale(1.15); }
-            100% { -webkit-transform: scale(1); opacity: 1; }
+        @-webkit-keyframes animal-bounce {
+            0%,100% { -webkit-transform: translateY(0); }
+            50% { -webkit-transform: translateY(-8px); }
         }
-        @keyframes bounce-in {
-            0% { transform: scale(0.5); opacity: 0; }
-            70% { transform: scale(1.15); }
-            100% { transform: scale(1); opacity: 1; }
+        @keyframes animal-bounce {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
         }
 
         .animal-name {
@@ -205,6 +203,12 @@
             font-weight: 800;
             color: #2d3436;
             margin-bottom: 4px;
+        }
+
+        .question-label {
+            font-size: 15px;
+            color: #80c8b0;
+            margin-bottom: 16px;
         }
 
         .habitat-choices {
@@ -220,48 +224,82 @@
         }
 
         .habitat-btn {
-            width: 48%;
-            min-width: 140px;
-            padding: 14px 10px;
-            font-size: 17px;
+            width: calc(50% - 10px);
+            min-height: 72px;
+            margin: 5px;
+            font-size: 20px;
             font-weight: 700;
-            border: 3px solid #e0e0e0;
+            border: 3px solid #c8ede0;
             border-radius: 20px;
             background: #fff;
             color: #333;
             cursor: pointer;
             -webkit-transition: all 0.15s;
             transition: all 0.15s;
-            -webkit-box-shadow: 0 4px 0 #e0e0e0;
-            box-shadow: 0 4px 0 #e0e0e0;
-            margin: 5px;
-            line-height: 1.3;
+            -webkit-box-shadow: 0 4px 0 #b8e0d0;
+            box-shadow: 0 4px 0 #b8e0d0;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-orient: vertical;
+            -webkit-flex-direction: column;
+            flex-direction: column;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            padding: 8px 4px;
         }
 
-        .habitat-btn.forest  { border-color: #27ae60; -webkit-box-shadow: 0 4px 0 #1e8449; box-shadow: 0 4px 0 #1e8449; background: #eafaf1; color: #1e8449; }
-        .habitat-btn.ocean   { border-color: #2980b9; -webkit-box-shadow: 0 4px 0 #1f618d; box-shadow: 0 4px 0 #1f618d; background: #eaf4fb; color: #1f618d; }
-        .habitat-btn.savanna { border-color: #d68910; -webkit-box-shadow: 0 4px 0 #b7770d; box-shadow: 0 4px 0 #b7770d; background: #fef9e7; color: #b7770d; }
-        .habitat-btn.arctic  { border-color: #5dade2; -webkit-box-shadow: 0 4px 0 #2e86c1; box-shadow: 0 4px 0 #2e86c1; background: #ebf5fb; color: #1a5276; }
+        .habitat-btn .h-icon { font-size: 28px; line-height: 1; margin-bottom: 4px; }
+        .habitat-btn .h-name { font-size: 16px; font-weight: 700; }
 
         .habitat-btn.correct {
-            border-color: #00b894 !important;
-            background: #e8faf4 !important;
-            color: #00b894 !important;
-            -webkit-box-shadow: 0 4px 0 #00a884 !important;
-            box-shadow: 0 4px 0 #00a884 !important;
+            border-color: #00b894;
+            background: #e0f7ef;
+            color: #00875a;
+            -webkit-box-shadow: 0 4px 0 #00a884;
+            box-shadow: 0 4px 0 #00a884;
         }
 
         .habitat-btn.wrong {
-            border-color: #e74c3c !important;
-            background: #fdeaea !important;
-            color: #e74c3c !important;
-            -webkit-box-shadow: 0 4px 0 #c0392b !important;
-            box-shadow: 0 4px 0 #c0392b !important;
+            border-color: #e74c3c;
+            background: #fdeaea;
+            color: #c0392b;
+            -webkit-box-shadow: 0 4px 0 #c0392b;
+            box-shadow: 0 4px 0 #c0392b;
         }
 
         .habitat-btn:disabled { cursor: default; }
 
-        .message { font-size: 20px; font-weight: 700; min-height: 32px; margin-bottom: 12px; }
+        @-webkit-keyframes pop {
+            0% { -webkit-transform: scale(1); }
+            50% { -webkit-transform: scale(1.1); }
+            100% { -webkit-transform: scale(1); }
+        }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @-webkit-keyframes shake {
+            0%,100% { -webkit-transform: translateX(0); }
+            25% { -webkit-transform: translateX(-8px); }
+            75% { -webkit-transform: translateX(8px); }
+        }
+        @keyframes shake {
+            0%,100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        .habitat-btn.correct { -webkit-animation: pop 0.4s ease; animation: pop 0.4s ease; }
+        .habitat-btn.wrong { -webkit-animation: shake 0.4s ease; animation: shake 0.4s ease; }
+
+        .message { font-size: 19px; font-weight: 700; min-height: 30px; margin-bottom: 12px; }
         .message.correct { color: #00b894; }
         .message.wrong { color: #e74c3c; }
 
@@ -289,7 +327,7 @@
         .result-icon { font-size: 72px; margin: 12px 0; }
         .result-stars { font-size: 48px; margin: 12px 0; letter-spacing: 6px; }
         .result-score { font-size: 20px; color: #555; margin-bottom: 6px; }
-        .result-msg { font-size: 17px; color: #90c8b8; margin-bottom: 24px; }
+        .result-msg { font-size: 17px; color: #80c8b0; margin-bottom: 24px; }
 
         .result-actions {
             display: -webkit-box;
@@ -383,38 +421,26 @@
             z-index: 100;
         }
 
-        @-webkit-keyframes pop {
-            0% { -webkit-transform: scale(1); }
-            50% { -webkit-transform: scale(1.2); }
-            100% { -webkit-transform: scale(1); }
-        }
-        @keyframes pop {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.2); }
-            100% { transform: scale(1); }
-        }
-
-        @-webkit-keyframes shake {
-            0%,100% { -webkit-transform: translateX(0); }
-            25% { -webkit-transform: translateX(-8px); }
-            75% { -webkit-transform: translateX(8px); }
-        }
-        @keyframes shake {
-            0%,100% { transform: translateX(0); }
-            25% { transform: translateX(-8px); }
-            75% { transform: translateX(8px); }
+        .home-btn {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 100;
+            background: rgba(255,255,255,0.85);
+            color: #00b894;
         }
     </style>
 </head>
 <body>
 
-<button class="icon-btn sound-toggle" id="sound-toggle" title="&#x417;&#x432;&#x443;&#x43A;">&#x1F50A;</button>
+<button class="icon-btn home-btn" id="home-btn" title="&#x041D;&#x0430; &#x0433;&#x043B;&#x0430;&#x0432;&#x043D;&#x0443;&#x044E;">&#x1F3E0;</button>
+<button class="icon-btn sound-toggle" id="sound-toggle" title="&#x0417;&#x0432;&#x0443;&#x043A;">&#x1F50A;</button>
 
 <div class="screen active" id="screen-map">
     <div class="card">
         <div class="mascot">&#x1F98A;</div>
-        <h1>&#x1F43E; &#x41A;&#x442;&#x43E; &#x433;&#x434;&#x435; &#x436;&#x438;&#x432;&#x451;&#x442;?</h1>
-        <div class="subtitle">&#x41D;&#x430;&#x439;&#x434;&#x438; &#x434;&#x43E;&#x43C; &#x434;&#x43B;&#x44F; &#x43A;&#x430;&#x436;&#x434;&#x43E;&#x433;&#x43E; &#x436;&#x438;&#x432;&#x43E;&#x442;&#x43D;&#x43E;&#x433;&#x43E;!</div>
+        <h1>&#x1F43E; &#x0413;&#x0434;&#x0435; &#x0436;&#x0438;&#x0432;&#x0451;&#x0442; &#x0437;&#x0432;&#x0435;&#x0440;&#x044C;?</h1>
+        <div class="subtitle">&#x0423;&#x0437;&#x043D;&#x0430;&#x0439; &#x0434;&#x043E;&#x043C; &#x043A;&#x0430;&#x0436;&#x0434;&#x043E;&#x0433;&#x043E; &#x0437;&#x0432;&#x0435;&#x0440;&#x044F;!</div>
         <div class="total-stars-badge" id="total-stars-badge"></div>
         <div class="map-path" id="map-path"></div>
     </div>
@@ -424,7 +450,7 @@
     <div class="card">
         <div class="level-header">
             <button class="icon-btn back-btn" id="back-btn">&#x1F3E0;</button>
-            <div id="level-title" style="font-weight:700;font-size:16px;color:#00b894;"></div>
+            <div id="level-title" style="font-weight:700;font-size:15px;color:#00b894;"></div>
             <div class="score-badge" id="game-score"></div>
         </div>
         <div class="progress-bar-container">
@@ -435,6 +461,7 @@
             <span class="animal-emoji" id="animal-emoji"></span>
             <div class="animal-name" id="animal-name"></div>
         </div>
+        <div class="question-label">&#x0413;&#x0434;&#x0435; &#x0436;&#x0438;&#x0432;&#x0451;&#x0442; &#x044D;&#x0442;&#x043E;&#x0442; &#x0437;&#x0432;&#x0435;&#x0440;&#x044C;?</div>
         <div class="habitat-choices" id="habitat-choices"></div>
         <div class="message" id="message"></div>
         <button class="btn-big btn-primary next-btn" id="next-btn"></button>
@@ -449,8 +476,8 @@
         <div class="result-score" id="result-score"></div>
         <div class="result-msg" id="result-msg"></div>
         <div class="result-actions">
-            <button class="btn-big btn-secondary" id="result-map-btn">&#x1F5FA;&#xFE0F; &#x41A;&#x430;&#x440;&#x442;&#x430;</button>
-            <button class="btn-big btn-success" id="result-retry-btn">&#x1F504; &#x415;&#x449;&#x451; &#x440;&#x430;&#x437;</button>
+            <button class="btn-big btn-secondary" id="result-map-btn">&#x1F5FA;&#xFE0F; &#x041A;&#x0430;&#x0440;&#x0442;&#x0430;</button>
+            <button class="btn-big btn-success" id="result-retry-btn">&#x1F504; &#x0415;&#x0449;&#x0451; &#x0440;&#x0430;&#x0437;</button>
         </div>
     </div>
 </div>
@@ -458,11 +485,11 @@
 <div class="screen" id="screen-victory">
     <div class="card">
         <div class="victory-trophy">&#x1F3C6;</div>
-        <h1>&#x423;&#x440;&#x430;! &#x41F;&#x43E;&#x431;&#x435;&#x434;&#x430;!</h1>
-        <div class="result-msg" style="margin-top:12px;">&#x422;&#x44B; &#x437;&#x43D;&#x430;&#x435;&#x448;&#x44C; &#x432;&#x441;&#x435;&#x445; &#x436;&#x438;&#x432;&#x43E;&#x442;&#x43D;&#x44B;&#x445; &#x438; &#x438;&#x445; &#x434;&#x43E;&#x43C;&#x430;!</div>
+        <h1>&#x0423;&#x0440;&#x0430;! &#x041F;&#x043E;&#x0431;&#x0435;&#x0434;&#x0430;!</h1>
+        <div class="result-msg" style="margin-top:12px;">&#x0422;&#x044B; &#x0437;&#x043D;&#x0430;&#x0435;&#x0448;&#x044C; &#x0434;&#x043E;&#x043C;&#x0430; &#x0432;&#x0441;&#x0435;&#x0445; &#x0437;&#x0432;&#x0435;&#x0440;&#x0435;&#x0439; &#x2014; &#x043D;&#x0430;&#x0441;&#x0442;&#x043E;&#x044F;&#x0449;&#x0438;&#x0439; &#x0437;&#x043E;&#x043E;&#x043B;&#x043E;&#x0433;!</div>
         <div class="result-stars" id="victory-stars"></div>
         <div class="result-score" id="victory-score"></div>
-        <button class="btn-big btn-primary" id="victory-map-btn" style="margin-top:16px;">&#x1F5FA;&#xFE0F; &#x41A; &#x43A;&#x430;&#x440;&#x442;&#x435;</button>
+        <button class="btn-big btn-primary" id="victory-map-btn" style="margin-top:16px;">&#x1F5FA;&#xFE0F; &#x041A; &#x043A;&#x0430;&#x0440;&#x0442;&#x0435;</button>
     </div>
 </div>
 
@@ -539,133 +566,112 @@
     var toggleBtn = document.getElementById('sound-toggle');
     toggleBtn.addEventListener('click', function() {
         soundEnabled = !soundEnabled;
-        toggleBtn.innerHTML = soundEnabled ? '&#x1F50A;' : '&#x1F507;';
+        toggleBtn.textContent = soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07';
+    });
+
+    document.getElementById('home-btn').addEventListener('click', function() {
+        sndClick();
+        window.location.href = 'index.html';
     });
 
     var HABITATS = [
-        { id: 'forest',  label: '\u0414\u0436\u0443\u043d\u0433\u043b\u0438/\u041b\u0435\u0441', emoji: '\uD83C\uDF32' },
-        { id: 'ocean',   label: '\u041e\u043a\u0435\u0430\u043d',     emoji: '\uD83C\uDF0A' },
-        { id: 'savanna', label: '\u0421\u0430\u0432\u0430\u043d\u043d\u0430',   emoji: '\uD83C\uDF3F' },
-        { id: 'arctic',  label: '\u0410\u0440\u043a\u0442\u0438\u043a\u0430',   emoji: '\u2744\uFE0F' }
+        { id: 'forest',  name: '\u041B\u0435\u0441',     icon: '\uD83C\uDF32' },
+        { id: 'ocean',   name: '\u041E\u043A\u0435\u0430\u043D', icon: '\uD83C\uDF0A' },
+        { id: 'savanna', name: '\u0421\u0430\u0432\u0430\u043D\u043D\u0430', icon: '\uD83C\uDF3E' },
+        { id: 'arctic',  name: '\u0410\u0440\u043A\u0442\u0438\u043A\u0430', icon: '\u2744\uFE0F' }
     ];
 
-    var LEVELS_DATA = [
-        {
-            id: 'l1',
-            title: '\u041e\u0447\u0435\u0432\u0438\u0434\u043d\u043e!',
-            desc: '\u0421\u0430\u043c\u044b\u0435 \u0438\u0437\u0432\u0435\u0441\u0442\u043d\u044b\u0435 \u0437\u0432\u0435\u0440\u0438',
-            icon: '\uD83D\uDC3B',
-            animals: [
-                {e:'\uD83D\uDC3B',n:'\u041c\u0435\u0434\u0432\u0435\u0434\u044c',h:'forest'},
-                {e:'\uD83D\uDC2C',n:'\u0414\u0435\u043b\u044c\u0444\u0438\u043d',h:'ocean'},
-                {e:'\uD83E\uDD81',n:'\u041b\u0435\u0432',h:'savanna'},
-                {e:'\uD83D\uDC27',n:'\u041f\u0438\u043d\u0433\u0432\u0438\u043d',h:'arctic'},
-                {e:'\uD83D\uDC3A',n:'\u0412\u043e\u043b\u043a',h:'forest'},
-                {e:'\uD83D\uDC0B',n:'\u041a\u0438\u0442',h:'ocean'},
-                {e:'\uD83E\uDD92',n:'\u0416\u0438\u0440\u0430\u0444',h:'savanna'},
-                {e:'\uD83E\uDD8A',n:'\u041b\u0438\u0441\u0430',h:'forest'},
-                {e:'\uD83E\uDD88',n:'\u0410\u043a\u0443\u043b\u0430',h:'ocean'},
-                {e:'\uD83D\uDC18',n:'\u0421\u043b\u043e\u043d',h:'savanna'}
-            ]
-        },
-        {
-            id: 'l2',
-            title: '\u0417\u043d\u0430\u043a\u043e\u043c\u044b\u0435',
-            desc: '\u041f\u043e\u043f\u0443\u043b\u044f\u0440\u043d\u044b\u0435 \u0437\u0432\u0435\u0440\u0438',
-            icon: '\uD83E\uDD89',
-            animals: [
-                {e:'\uD83E\uDD89',n:'\u0421\u043e\u0432\u0430',h:'forest'},
-                {e:'\uD83E\uDD93',n:'\u0417\u0435\u0431\u0440\u0430',h:'savanna'},
-                {e:'\uD83D\uDC19',n:'\u041e\u0441\u044c\u043c\u0438\u043d\u043e\u0433',h:'ocean'},
-                {e:'\uD83E\uDD8C',n:'\u041e\u043b\u0435\u043d\u044c',h:'forest'},
-                {e:'\uD83E\uDD9B',n:'\u0411\u0435\u0433\u0435\u043c\u043e\u0442',h:'savanna'},
-                {e:'\uD83E\uDD80',n:'\u041a\u0440\u0430\u0431',h:'ocean'},
-                {e:'\uD83D\uDC3F',n:'\u0411\u0435\u043b\u043a\u0430',h:'forest'},
-                {e:'\uD83D\uDC06',n:'\u0413\u0435\u043f\u0430\u0440\u0434',h:'savanna'},
-                {e:'\uD83D\uDC1F',n:'\u0420\u044b\u0431\u0430',h:'ocean'},
-                {e:'\uD83E\uDDAD',n:'\u0422\u044e\u043b\u0435\u043d\u044c',h:'arctic'}
-            ]
-        },
-        {
-            id: 'l3',
-            title: '\u0425\u043e\u0440\u043e\u0448\u0438\u0435 \u0437\u043d\u0430\u043d\u0438\u044f',
-            desc: '\u041d\u0435\u043c\u043d\u043e\u0433\u043e \u0441\u043b\u043e\u0436\u043d\u0435\u0435',
-            icon: '\uD83E\uDD94',
-            animals: [
-                {e:'\uD83E\uDD94',n:'\u0415\u0436',h:'forest'},
-                {e:'\uD83E\uDD8F',n:'\u041d\u043e\u0441\u043e\u0440\u043e\u0433',h:'savanna'},
-                {e:'\uD83E\uDD91',n:'\u041a\u0430\u043b\u044c\u043c\u0430\u0440',h:'ocean'},
-                {e:'\uD83D\uDC17',n:'\u041a\u0430\u0431\u0430\u043d',h:'forest'},
-                {e:'\uD83E\uDD8D',n:'\u0413\u043e\u0440\u0438\u043b\u043b\u0430',h:'savanna'},
-                {e:'\uD83D\uDC22',n:'\u041c\u043e\u0440\u0441\u043a\u0430\u044f \u0447\u0435\u0440\u0435\u043f\u0430\u0445\u0430',h:'ocean'},
-                {e:'\uD83E\uDD8C',n:'\u0421\u0435\u0432\u0435\u0440\u043d\u044b\u0439 \u043e\u043b\u0435\u043d\u044c',h:'arctic'},
-                {e:'\uD83D\uDC0A',n:'\u041a\u0440\u043e\u043a\u043e\u0434\u0438\u043b',h:'savanna'},
-                {e:'\uD83E\uDD90',n:'\u041a\u0440\u0435\u0432\u0435\u0442\u043a\u0430',h:'ocean'},
-                {e:'\uD83E\uDD9C',n:'\u041f\u043e\u043f\u0443\u0433\u0430\u0439',h:'forest'}
-            ]
-        },
-        {
-            id: 'l4',
-            title: '\u0418\u0441\u0441\u043b\u0435\u0434\u043e\u0432\u0430\u0442\u0435\u043b\u044c',
-            desc: '\u041f\u043e\u0437\u043d\u0430\u0439 \u043d\u043e\u0432\u044b\u0445 \u0437\u0432\u0435\u0440\u0435\u0439',
-            icon: '\uD83E\uDDA9',
-            animals: [
-                {e:'\uD83E\uDDA9',n:'\u0424\u043b\u0430\u043c\u0438\u043d\u0433\u043e',h:'savanna'},
-                {e:'\uD83E\uDD98',n:'\u041a\u0435\u043d\u0433\u0443\u0440\u0443',h:'savanna'},
-                {e:'\uD83E\uDDA6',n:'\u0412\u044b\u0434\u0440\u0430',h:'forest'},
-                {e:'\uD83D\uDC21',n:'\u0420\u044b\u0431\u0430-\u0448\u0430\u0440',h:'ocean'},
-                {e:'\uD83E\uDDA5',n:'\u041b\u0435\u043d\u0438\u0432\u0435\u0446',h:'forest'},
-                {e:'\uD83D\uDC20',n:'\u0420\u044b\u0431\u0430-\u043a\u043b\u043e\u0443\u043d',h:'ocean'},
-                {e:'\uD83E\uDDAC',n:'\u0411\u0438\u0437\u043e\u043d',h:'savanna'},
-                {e:'\uD83E\uDD86',n:'\u0423\u0442\u043a\u0430',h:'forest'},
-                {e:'\uD83D\uDC0C',n:'\u0423\u043b\u0438\u0442\u043a\u0430',h:'ocean'},
-                {e:'\uD83D\uDC3B',n:'\u0411\u0435\u043b\u044b\u0439 \u043c\u0435\u0434\u0432\u0435\u0434\u044c',h:'arctic'}
-            ]
-        },
-        {
-            id: 'l5',
-            title: '\u041d\u0430\u0442\u0443\u0440\u0430\u043b\u0438\u0441\u0442',
-            desc: '\u0420\u0435\u0434\u043a\u0438\u0435 \u0436\u0438\u0432\u043e\u0442\u043d\u044b\u0435',
-            icon: '\uD83E\uDD8B',
-            animals: [
-                {e:'\uD83E\uDDAB',n:'\u041b\u0435\u0442\u0443\u0447\u0430\u044f \u0431\u0435\u043b\u043a\u0430',h:'forest'},
-                {e:'\uD83E\uDDAD',n:'\u041c\u043e\u0440\u0436',h:'arctic'},
-                {e:'\uD83E\uDD88',n:'\u041c\u0430\u043d\u0442\u0430',h:'ocean'},
-                {e:'\uD83D\uDC0B',n:'\u0411\u0435\u043b\u0443\u0433\u0430',h:'arctic'},
-                {e:'\uD83E\uDDA6',n:'\u041f\u043b\u0430\u0442\u0438\u043f\u0443\u0441',h:'ocean'},
-                {e:'\uD83D\uDC06',n:'\u0421\u043d\u0435\u0436\u043d\u044b\u0439 \u0431\u0430\u0440\u0441',h:'arctic'},
-                {e:'\uD83D\uDC17',n:'\u0411\u043e\u0440\u043e\u0434\u0430\u0432\u043e\u0447\u043d\u0438\u043a',h:'savanna'},
-                {e:'\uD83E\uDD8B',n:'\u0411\u0430\u0431\u043e\u0447\u043a\u0430',h:'forest'},
-                {e:'\uD83D\uDC1F',n:'\u0414\u044e\u0433\u043e\u043d\u044c',h:'ocean'},
-                {e:'\uD83E\uDD89',n:'\u041f\u043e\u043b\u044f\u0440\u043d\u0430\u044f \u0441\u043e\u0432\u0430',h:'arctic'}
-            ]
-        },
-        {
-            id: 'l6',
-            title: '\u041c\u0430\u0441\u0442\u0435\u0440 \u043f\u0440\u0438\u0440\u043e\u0434\u044b',
-            desc: '\u0421\u0430\u043c\u044b\u0435 \u0440\u0435\u0434\u043a\u0438\u0435 \u2014 \u0444\u0438\u043d\u0430\u043b!',
-            icon: '\uD83D\uDC51',
-            isFinal: true,
-            animals: [
-                {e:'\uD83E\uDDA5',n:'\u041a\u0430\u043f\u0438\u0431\u0430\u0440\u0430',h:'forest'},
-                {e:'\uD83D\uDC19',n:'\u041e\u0441\u044c\u043c\u0438\u043d\u043e\u0433-\u043c\u0438\u043c\u0438\u043a',h:'ocean'},
-                {e:'\uD83E\uDDA7',n:'\u0417\u0435\u0431\u0440\u0430 \u0414\u044e\u0438\u043a\u0435\u0440\u0430',h:'savanna'},
-                {e:'\uD83E\uDDA6',n:'\u041c\u043e\u0440\u0441\u043a\u0430\u044f \u0432\u044b\u0434\u0440\u0430',h:'ocean'},
-                {e:'\uD83E\uDD92',n:'\u041e\u043a\u0430\u043f\u0438',h:'forest'},
-                {e:'\uD83E\uDDAC',n:'\u041c\u0443\u0441\u043a\u0443\u0441\u043d\u044b\u0439 \u0431\u044b\u043a',h:'arctic'},
-                {e:'\uD83D\uDC20',n:'\u0420\u044b\u0431\u0430-\u0443\u0434\u0438\u043b\u044c\u0449\u0438\u043a',h:'ocean'},
-                {e:'\uD83E\uDD8F',n:'\u0421\u0443\u043c\u0430\u0442\u0440\u0430\u043d\u0441\u043a\u0438\u0439 \u043d\u043e\u0441\u043e\u0440\u043e\u0433',h:'forest'},
-                {e:'\uD83E\uDD81',n:'\u0413\u0435\u043f\u0430\u0440\u0434 \u0441\u0435\u0440\u0432\u0430\u043b',h:'savanna'},
-                {e:'\uD83E\uDD8A',n:'\u0410\u0440\u043a\u0442\u0438\u0447\u0435\u0441\u043a\u0430\u044f \u043b\u0438\u0441\u0430',h:'arctic'}
-            ]
-        }
+    var ANIMALS_BY_LEVEL = [
+        [
+            { e: '\uD83D\uDC3B', name: '\u041C\u0435\u0434\u0432\u0435\u0434\u044C', habitat: 'forest' },
+            { e: '\uD83E\uDD81', name: '\u041B\u0435\u0432', habitat: 'savanna' },
+            { e: '\uD83D\uDC2C', name: '\u0414\u0435\u043B\u044C\u0444\u0438\u043D', habitat: 'ocean' },
+            { e: '\uD83D\uDC27', name: '\u041F\u0438\u043D\u0433\u0432\u0438\u043D', habitat: 'arctic' },
+            { e: '\uD83E\uDD92', name: '\u0416\u0438\u0440\u0430\u0444', habitat: 'savanna' },
+            { e: '\uD83D\uDC0B', name: '\u041A\u0438\u0442', habitat: 'ocean' },
+            { e: '\uD83D\uDC3A', name: '\u0412\u043E\u043B\u043A', habitat: 'forest' },
+            { e: '\uD83D\uDC18', name: '\u0421\u043B\u043E\u043D', habitat: 'savanna' },
+            { e: '\uD83E\uDD8A', name: '\u041B\u0438\u0441\u0430', habitat: 'forest' },
+            { e: '\uD83E\uDDAD', name: '\u0422\u044E\u043B\u0435\u043D\u044C', habitat: 'arctic' }
+        ],
+        [
+            { e: '\uD83E\uDD85', name: '\u041E\u0440\u0451\u043B', habitat: 'forest' },
+            { e: '\uD83E\uDD93', name: '\u0417\u0435\u0431\u0440\u0430', habitat: 'savanna' },
+            { e: '\uD83E\uDD88', name: '\u0410\u043A\u0443\u043B\u0430', habitat: 'ocean' },
+            { e: '\uD83D\uDC3B\u200D\u2744\uFE0F', name: '\u0411\u0435\u043B\u044B\u0439 \u043C\u0435\u0434\u0432\u0435\u0434\u044C', habitat: 'arctic' },
+            { e: '\uD83E\uDD8C', name: '\u041E\u043B\u0435\u043D\u044C', habitat: 'forest' },
+            { e: '\uD83E\uDD8F', name: '\u041D\u043E\u0441\u043E\u0440\u043E\u0433', habitat: 'savanna' },
+            { e: '\uD83D\uDC19', name: '\u041E\u0441\u044C\u043C\u0438\u043D\u043E\u0433', habitat: 'ocean' },
+            { e: '\uD83E\uDD89', name: '\u0421\u043E\u0432\u0430', habitat: 'forest' },
+            { e: '\uD83E\uDD9B', name: '\u0411\u0435\u0433\u0435\u043C\u043E\u0442', habitat: 'savanna' },
+            { e: '\uD83D\uDC17', name: '\u041A\u0430\u0431\u0430\u043D', habitat: 'forest' }
+        ],
+        [
+            { e: '\uD83D\uDC06', name: '\u041B\u0435\u043E\u043F\u0430\u0440\u0434', habitat: 'savanna' },
+            { e: '\uD83E\uDD8D', name: '\u0413\u043E\u0440\u0438\u043B\u043B\u0430', habitat: 'forest' },
+            { e: '\uD83D\uDC0A', name: '\u041A\u0440\u043E\u043A\u043E\u0434\u0438\u043B', habitat: 'savanna' },
+            { e: '\uD83D\uDC22', name: '\u041C\u043E\u0440\u0441\u043A\u0430\u044F \u0447\u0435\u0440\u0435\u043F\u0430\u0445\u0430', habitat: 'ocean' },
+            { e: '\uD83E\uDDA9', name: '\u0424\u043B\u0430\u043C\u0438\u043D\u0433\u043E', habitat: 'savanna' },
+            { e: '\uD83D\uDC21', name: '\u0420\u044B\u0431\u0430-\u0448\u0430\u0440', habitat: 'ocean' },
+            { e: '\uD83E\uDD94', name: '\u0401\u0436', habitat: 'forest' },
+            { e: '\uD83D\uDC3F\uFE0F', name: '\u0411\u0435\u043B\u043A\u0430', habitat: 'forest' },
+            { e: '\uD83E\uDDAC', name: '\u0411\u0438\u0437\u043E\u043D', habitat: 'savanna' },
+            { e: '\uD83D\uDC20', name: '\u0420\u044B\u0431\u0430-\u043A\u043B\u043E\u0443\u043D', habitat: 'ocean' }
+        ],
+        [
+            { e: '\uD83E\uDDA6', name: '\u0412\u044B\u0434\u0440\u0430', habitat: 'forest' },
+            { e: '\uD83E\uDDAB', name: '\u0411\u043E\u0431\u0451\u0440', habitat: 'forest' },
+            { e: '\uD83E\uDD90', name: '\u041A\u0440\u0435\u0432\u0435\u0442\u043A\u0430', habitat: 'ocean' },
+            { e: '\uD83E\uDD80', name: '\u041A\u0440\u0430\u0431', habitat: 'ocean' },
+            { e: '\uD83D\uDC3C', name: '\u041F\u0430\u043D\u0434\u0430', habitat: 'forest' },
+            { e: '\uD83E\uDD98', name: '\u041A\u0435\u043D\u0433\u0443\u0440\u0443', habitat: 'savanna' },
+            { e: '\uD83E\uDD9D', name: '\u0415\u043D\u043E\u0442', habitat: 'forest' },
+            { e: '\uD83E\uDEBC', name: '\u041C\u0435\u0434\u0443\u0437\u0430', habitat: 'ocean' },
+            { e: '\uD83D\uDC38', name: '\u041B\u044F\u0433\u0443\u0448\u043A\u0430', habitat: 'forest' },
+            { e: '\uD83E\uDD9A', name: '\u041F\u0430\u0432\u043B\u0438\u043D', habitat: 'forest' }
+        ],
+        [
+            { e: '\uD83D\uDC0D', name: '\u041F\u0438\u0442\u043E\u043D', habitat: 'forest' },
+            { e: '\uD83E\uDD8B', name: '\u0411\u0430\u0431\u043E\u0447\u043A\u0430', habitat: 'forest' },
+            { e: '\uD83E\uDD91', name: '\u041A\u0430\u043B\u044C\u043C\u0430\u0440', habitat: 'ocean' },
+            { e: '\uD83E\uDD9E', name: '\u041E\u043C\u0430\u0440', habitat: 'ocean' },
+            { e: '\uD83E\uDDA3', name: '\u041C\u0430\u043C\u043E\u043D\u0442', habitat: 'arctic' },
+            { e: '\uD83D\uDC03', name: '\u0411\u0443\u0439\u0432\u043E\u043B', habitat: 'savanna' },
+            { e: '\uD83D\uDC05', name: '\u0422\u0438\u0433\u0440', habitat: 'forest' },
+            { e: '\uD83D\uDC33', name: '\u0411\u0435\u043B\u0443\u0433\u0430', habitat: 'arctic' },
+            { e: '\uD83D\uDC12', name: '\u0428\u0438\u043C\u043F\u0430\u043D\u0437\u0435', habitat: 'forest' },
+            { e: '\uD83E\uDD99', name: '\u0410\u043B\u044C\u043F\u0430\u043A\u0430', habitat: 'savanna' }
+        ],
+        [
+            { e: '\uD83E\uDD86', name: '\u0423\u0442\u043A\u0430-\u043C\u0430\u043D\u0434\u0430\u0440\u0438\u043D\u043A\u0430', habitat: 'forest' },
+            { e: '\uD83D\uDC2D', name: '\u041B\u0435\u043C\u043C\u0438\u043D\u0433', habitat: 'arctic' },
+            { e: '\uD83E\uDD97', name: '\u0421\u0432\u0435\u0440\u0447\u043E\u043A', habitat: 'forest' },
+            { e: '\uD83E\uDD8E', name: '\u0412\u0430\u0440\u0430\u043D', habitat: 'savanna' },
+            { e: '\uD83D\uDC1C', name: '\u0422\u0435\u0440\u043C\u0438\u0442', habitat: 'savanna' },
+            { e: '\uD83D\uDC1F', name: '\u041B\u043E\u0441\u043E\u0441\u044C', habitat: 'forest' },
+            { e: '\uD83E\uDD9C', name: '\u041F\u043E\u043F\u0443\u0433\u0430\u0439', habitat: 'forest' },
+            { e: '\uD83D\uDC1A', name: '\u041C\u043E\u0440\u0441\u043A\u0430\u044F \u0443\u043B\u0438\u0442\u043A\u0430', habitat: 'ocean' },
+            { e: '\uD83E\uDDA6', name: '\u041C\u043E\u0440\u0441\u043A\u0430\u044F \u0432\u044B\u0434\u0440\u0430', habitat: 'ocean' },
+            { e: '\uD83D\uDC1D', name: '\u041F\u0447\u0435\u043B\u0430', habitat: 'forest' }
+        ]
+    ];
+
+    var LEVELS = [
+        { id: 'ah1', title: '\u0421\u043E\u0432\u0441\u0435\u043C \u043F\u0440\u043E\u0441\u0442\u043E',   desc: '\u0421\u0430\u043C\u044B\u0435 \u0438\u0437\u0432\u0435\u0441\u0442\u043D\u044B\u0435 \u0437\u0432\u0435\u0440\u0438', icon: '\uD83D\uDC3B', questionsPerRound: 10 },
+        { id: 'ah2', title: '\u041F\u043E\u043D\u044F\u0442\u043D\u043E',            desc: '\u0425\u043E\u0440\u043E\u0448\u043E \u0437\u043D\u0430\u043A\u043E\u043C\u044B\u0435', icon: '\uD83E\uDD85', questionsPerRound: 10 },
+        { id: 'ah3', title: '\u041D\u0435\u043C\u043D\u043E\u0433\u043E \u0441\u043B\u043E\u0436\u043D\u0435\u0435',  desc: '\u041D\u0435 \u0442\u0430\u043A \u043E\u0447\u0435\u0432\u0438\u0434\u043D\u043E',   icon: '\uD83D\uDC06', questionsPerRound: 10 },
+        { id: 'ah4', title: '\u041F\u043E\u0441\u043B\u043E\u0436\u043D\u0435\u0435',          desc: '\u0420\u0435\u0434\u043A\u0438\u0435 \u0437\u0432\u0435\u0440\u0438',       icon: '\uD83D\uDC3C', questionsPerRound: 10 },
+        { id: 'ah5', title: '\u0422\u0440\u0443\u0434\u043D\u043E',               desc: '\u041D\u0435\u043E\u0431\u044B\u0447\u043D\u044B\u0435 \u0436\u0438\u0442\u0435\u043B\u0438', icon: '\uD83D\uDC0D', questionsPerRound: 10 },
+        { id: 'ah6', title: '\u041C\u0430\u0441\u0442\u0435\u0440 \u0437\u043E\u043E\u043B\u043E\u0433', desc: '\u0424\u0438\u043D\u0430\u043B! \u0421\u0430\u043C\u044B\u0435 \u0440\u0435\u0434\u043A\u0438\u0435', icon: '\uD83E\uDD86', questionsPerRound: 10, isFinal: true }
     ];
 
     var gameState = loadState();
     var currentLevel = null;
+    var currentLevelIdx = 0;
     var roundAnimals = [];
     var roundIndex = 0;
     var roundScore = 0;
+    var currentAnimal = null;
     var answered = false;
 
     function loadState() {
@@ -674,10 +680,10 @@
             if (s && s.levels) return s;
         } catch(e) {}
         var levels = {};
-        for (var i = 0; i < LEVELS_DATA.length; i++) {
-            levels[LEVELS_DATA[i].id] = { stars: 0, unlocked: false };
+        for (var i = 0; i < LEVELS.length; i++) {
+            levels[LEVELS[i].id] = { stars: 0, unlocked: false };
         }
-        levels[LEVELS_DATA[0].id].unlocked = true;
+        levels[LEVELS[0].id].unlocked = true;
         return { levels: levels };
     }
 
@@ -688,7 +694,7 @@
     function showScreen(id) {
         var screens = document.querySelectorAll('.screen');
         for (var i = 0; i < screens.length; i++) {
-            screens[i].className = screens[i].className.replace(/\s*active/g, '');
+            screens[i].className = screens[i].className.replace(' active', '').replace('active', '');
         }
         var el = document.getElementById('screen-' + id);
         if (el) el.className += ' active';
@@ -696,8 +702,8 @@
 
     function getTotalStars() {
         var total = 0;
-        for (var i = 0; i < LEVELS_DATA.length; i++) {
-            total += gameState.levels[LEVELS_DATA[i].id].stars;
+        for (var i = 0; i < LEVELS.length; i++) {
+            total += gameState.levels[LEVELS[i].id].stars;
         }
         return total;
     }
@@ -718,7 +724,9 @@
         var a = arr.slice(0);
         for (var i = a.length - 1; i > 0; i--) {
             var j = Math.floor(Math.random() * (i + 1));
-            var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+            var tmp = a[i];
+            a[i] = a[j];
+            a[j] = tmp;
         }
         return a;
     }
@@ -726,12 +734,12 @@
     function renderMap() {
         var container = document.getElementById('map-path');
         container.innerHTML = '';
-        var maxStars = LEVELS_DATA.length * 3;
+        var maxStars = LEVELS.length * 3;
         var total = getTotalStars();
         document.getElementById('total-stars-badge').textContent = '\u2B50 ' + total + ' / ' + maxStars;
 
-        for (var i = 0; i < LEVELS_DATA.length; i++) {
-            var level = LEVELS_DATA[i];
+        for (var i = 0; i < LEVELS.length; i++) {
+            var level = LEVELS[i];
             var ls = gameState.levels[level.id];
             var isCompleted = ls.stars > 0;
             var isUnlocked = ls.unlocked;
@@ -739,7 +747,7 @@
 
             if (i > 0) {
                 var conn = document.createElement('div');
-                conn.className = 'map-connector' + (gameState.levels[LEVELS_DATA[i-1].id].stars > 0 ? ' done' : '');
+                conn.className = 'map-connector' + (gameState.levels[LEVELS[i-1].id].stars > 0 ? ' done' : '');
                 container.appendChild(conn);
             }
 
@@ -763,21 +771,21 @@
                 '<div class="node-stars">' + starsHtml + '</div>';
 
             if (isUnlocked) {
-                (function(lv) {
-                    node.addEventListener('click', function() { sndClick(); startLevel(lv); });
-                })(level);
+                (function(lv, idx) {
+                    node.addEventListener('click', function() { sndClick(); startLevel(lv, idx); });
+                })(level, i);
             }
 
             container.appendChild(node);
         }
     }
 
-    function startLevel(level) {
-        ensureAudio();
+    function startLevel(level, idx) {
         currentLevel = level;
+        currentLevelIdx = idx;
         roundScore = 0;
         roundIndex = 0;
-        roundAnimals = shuffle(level.animals.slice(0));
+        roundAnimals = shuffle(ANIMALS_BY_LEVEL[idx].slice(0));
 
         document.getElementById('level-title').textContent = level.icon + ' ' + level.title;
         showScreen('game');
@@ -787,202 +795,193 @@
 
     function newRound() {
         answered = false;
-        var animal = roundAnimals[roundIndex];
-        var total = roundAnimals.length;
+        currentAnimal = roundAnimals[roundIndex];
 
-        document.getElementById('round-info').textContent =
-            '\u0412\u043e\u043f\u0440\u043e\u0441 ' + (roundIndex + 1) + ' \u0438\u0437 ' + total;
-        document.getElementById('progress-bar').style.width = (roundIndex / total * 100) + '%';
-        document.getElementById('game-score').textContent = '\u2B50 ' + roundScore;
-        document.getElementById('message').textContent = '';
-        document.getElementById('message').className = 'message';
+        document.getElementById('round-info').textContent = (roundIndex + 1) + ' / ' + currentLevel.questionsPerRound;
+        document.getElementById('game-score').textContent = '\u2705 ' + roundScore;
+        document.getElementById('progress-bar').style.width = ((roundIndex / currentLevel.questionsPerRound) * 100) + '%';
 
-        var emojiEl = document.getElementById('animal-emoji');
-        emojiEl.textContent = animal.e;
-        emojiEl.style.WebkitAnimation = 'none';
-        emojiEl.style.animation = 'none';
-        setTimeout(function() {
-            emojiEl.style.WebkitAnimation = '';
-            emojiEl.style.animation = '';
-        }, 10);
+        document.getElementById('animal-emoji').textContent = currentAnimal.e;
+        document.getElementById('animal-name').textContent = currentAnimal.name;
 
-        document.getElementById('animal-name').textContent = animal.n;
-
-        var nextBtn = document.getElementById('next-btn');
-        nextBtn.style.display = 'none';
-
-        renderHabitatChoices(animal.h);
-    }
-
-    function renderHabitatChoices(correctHabitat) {
-        var container = document.getElementById('habitat-choices');
-        container.innerHTML = '';
-        var shuffled = shuffle(HABITATS.slice(0));
-        for (var i = 0; i < shuffled.length; i++) {
+        var choicesContainer = document.getElementById('habitat-choices');
+        choicesContainer.innerHTML = '';
+        var shuffledHabitats = shuffle(HABITATS.slice(0));
+        for (var c = 0; c < shuffledHabitats.length; c++) {
             (function(hab) {
                 var btn = document.createElement('button');
-                btn.className = 'habitat-btn ' + hab.id;
-                btn.innerHTML = hab.emoji + '<br>' + hab.label;
-                btn.setAttribute('data-hab', hab.id);
-                btn.addEventListener('click', function() {
-                    ensureAudio();
-                    onHabitatPick(hab.id, correctHabitat);
-                });
-                container.appendChild(btn);
-            })(shuffled[i]);
+                btn.className = 'habitat-btn';
+                btn.innerHTML = '<span class="h-icon">' + hab.icon + '</span><span class="h-name">' + hab.name + '</span>';
+                btn.setAttribute('data-habitat', hab.id);
+                btn.addEventListener('click', function() { handleChoice(hab.id, btn); });
+                choicesContainer.appendChild(btn);
+            })(shuffledHabitats[c]);
         }
+
+        document.getElementById('message').textContent = '';
+        document.getElementById('message').className = 'message';
+        document.getElementById('next-btn').style.display = 'none';
     }
 
-    function onHabitatPick(picked, correct) {
+    function handleChoice(habitatId, btn) {
         if (answered) return;
         answered = true;
+        ensureAudio();
 
-        var btns = document.getElementById('habitat-choices').querySelectorAll('.habitat-btn');
-        for (var i = 0; i < btns.length; i++) {
-            btns[i].disabled = true;
-            if (btns[i].getAttribute('data-hab') === correct) {
-                addClass(btns[i], 'correct');
-            } else if (btns[i].getAttribute('data-hab') === picked && picked !== correct) {
-                addClass(btns[i], 'wrong');
-            }
-        }
+        var messageEl = document.getElementById('message');
+        var buttons = document.querySelectorAll('.habitat-btn');
+        var correctHabitatId = currentAnimal.habitat;
 
-        var msgEl = document.getElementById('message');
-        var nextBtn = document.getElementById('next-btn');
-
-        if (picked === correct) {
+        if (habitatId === correctHabitatId) {
             roundScore++;
-            msgEl.textContent = '\uD83C\uDF1F \u041F\u0440\u0430\u0432\u0438\u043b\u044C\u043D\u043E!';
-            msgEl.className = 'message correct';
+            addClass(btn, 'correct');
+            messageEl.textContent = '\uD83C\uDF89 \u041F\u0440\u0430\u0432\u0438\u043B\u044C\u043D\u043E!';
+            messageEl.className = 'message correct';
             sndCorrect();
         } else {
-            msgEl.textContent = '\uD83D\uDE22 \u041D\u0435 \u0441\u043E\u0432\u0441\u0435\u043C! \u0421\u043C\u043E\u0442\u0440\u0438 \u0437\u0435\u043B\u0451\u043D\u044B\u0439 \u043E\u0442\u0432\u0435\u0442';
-            msgEl.className = 'message wrong';
+            addClass(btn, 'wrong');
+            for (var i = 0; i < buttons.length; i++) {
+                if (buttons[i].getAttribute('data-habitat') === correctHabitatId) {
+                    addClass(buttons[i], 'correct');
+                }
+            }
+            messageEl.textContent = '\uD83D\uDE15 \u041D\u0435 \u0442\u043E...';
+            messageEl.className = 'message wrong';
             sndWrong();
         }
 
-        var isLast = (roundIndex + 1 >= roundAnimals.length);
+        for (var j = 0; j < buttons.length; j++) {
+            buttons[j].disabled = true;
+        }
+        document.getElementById('game-score').textContent = '\u2705 ' + roundScore;
+
+        var isLast = roundIndex >= currentLevel.questionsPerRound - 1;
+        var nextBtn = document.getElementById('next-btn');
+        nextBtn.textContent = isLast ? '\uD83C\uDFC1 \u0420\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442' : '\u27A1\uFE0F \u0414\u0430\u043B\u044C\u0448\u0435';
         nextBtn.style.display = 'inline-block';
-        nextBtn.textContent = isLast ? '\uD83D\uDCCA \u0420\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442' : '\u0414\u0430\u043B\u044C\u0448\u0435 \u2192';
     }
 
-    document.getElementById('next-btn').addEventListener('click', function() {
-        ensureAudio();
+    function nextStep() {
         sndClick();
         roundIndex++;
-        if (roundIndex >= roundAnimals.length) {
+        if (roundIndex >= currentLevel.questionsPerRound) {
             showResult();
         } else {
             newRound();
         }
-    });
+    }
+
+    function calcStars(score, total) {
+        var pct = score / total;
+        if (pct >= 0.9) return 3;
+        if (pct >= 0.7) return 2;
+        if (pct >= 0.5) return 1;
+        return 0;
+    }
 
     function showResult() {
-        var total = roundAnimals.length;
-        var pct = roundScore / total;
-        var stars = pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : 1;
-
+        var stars = calcStars(roundScore, currentLevel.questionsPerRound);
         var prevStars = gameState.levels[currentLevel.id].stars;
+
         if (stars > prevStars) {
             gameState.levels[currentLevel.id].stars = stars;
         }
 
-        var nextIdx = -1;
-        for (var i = 0; i < LEVELS_DATA.length; i++) {
-            if (LEVELS_DATA[i].id === currentLevel.id) {
-                nextIdx = i + 1;
-                break;
+        if (stars > 0) {
+            if (currentLevelIdx < LEVELS.length - 1) {
+                gameState.levels[LEVELS[currentLevelIdx + 1].id].unlocked = true;
             }
         }
-        if (nextIdx < LEVELS_DATA.length) {
-            gameState.levels[LEVELS_DATA[nextIdx].id].unlocked = true;
-        }
+
         saveState();
 
         var allDone = true;
-        for (var j = 0; j < LEVELS_DATA.length; j++) {
-            if (gameState.levels[LEVELS_DATA[j].id].stars === 0) { allDone = false; break; }
+        for (var k = 0; k < LEVELS.length; k++) {
+            if (gameState.levels[LEVELS[k].id].stars === 0) { allDone = false; break; }
         }
 
-        if (allDone && stars >= 2) {
+        if (allDone) {
             showVictory();
             return;
         }
 
-        document.getElementById('result-icon').textContent = stars === 3 ? '\uD83C\uDF89' : stars === 2 ? '\uD83D\uDE0A' : '\uD83D\uDCAA';
-        document.getElementById('result-title').textContent =
-            stars === 3 ? '\u041E\u0442\u043B\u0438\u0447\u043D\u043E!' : stars === 2 ? '\u0425\u043E\u0440\u043E\u0448\u043E!' : '\u041F\u043E\u0441\u0442\u0430\u0440\u0430\u0439\u0441\u044C \u0435\u0449\u0451!';
+        var icons = ['\uD83D\uDE22', '\uD83D\uDE42', '\uD83D\uDE0A', '\uD83E\uDD29'];
+        document.getElementById('result-icon').textContent = icons[stars];
+        document.getElementById('result-title').textContent = currentLevel.title;
         document.getElementById('result-stars').textContent = repeatStr('\u2B50', stars) + repeatStr('\u2606', 3 - stars);
-        document.getElementById('result-score').textContent = '\u041F\u0440\u0430\u0432\u0438\u043B\u044C\u043D\u043E: ' + roundScore + ' / ' + total;
-        document.getElementById('result-msg').textContent =
-            stars === 3 ? '\u0422\u044B \u043D\u0430\u0441\u0442\u043E\u044F\u0449\u0438\u0439 \u0437\u043D\u0430\u0442\u043E\u043A \u043F\u0440\u0438\u0440\u043E\u0434\u044B!' :
-            stars === 2 ? '\u041E\u0447\u0435\u043D\u044C \u0445\u043E\u0440\u043E\u0448\u043E, \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0430\u0439 \u0443\u0447\u0438\u0442\u044C\u0441\u044F!' :
-            '\u041D\u0435 \u0441\u0434\u0430\u0432\u0430\u0439\u0441\u044F, \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439 \u0435\u0449\u0451 \u0440\u0430\u0437!';
+        document.getElementById('result-score').textContent = roundScore + ' \u0438\u0437 ' + currentLevel.questionsPerRound + ' \u043F\u0440\u0430\u0432\u0438\u043B\u044C\u043D\u043E';
+
+        var msgs = [
+            '\u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439 \u0435\u0449\u0451 \u0440\u0430\u0437\u043E\u043A!',
+            '\u0425\u043E\u0440\u043E\u0448\u043E, \u043D\u043E \u043C\u043E\u0436\u043D\u043E \u043B\u0443\u0447\u0448\u0435!',
+            '\u041E\u0442\u043B\u0438\u0447\u043D\u043E!',
+            '\u0422\u044B \u043D\u0430\u0441\u0442\u043E\u044F\u0449\u0438\u0439 \u0437\u043E\u043E\u043B\u043E\u0433!'
+        ];
+        document.getElementById('result-msg').textContent = msgs[stars];
 
         showScreen('result');
-        if (stars >= 2) {
-            sndStar();
-            launchConfetti();
-        }
+        if (stars >= 2) { spawnConfetti(); sndStar(); }
     }
 
     function showVictory() {
         var total = getTotalStars();
-        document.getElementById('victory-stars').textContent = '\u2B50 ' + total + ' \u0437\u0432\u0451\u0437\u0434!';
-        document.getElementById('victory-score').textContent = '\u0422\u044B \u0437\u043D\u0430\u0435\u0448\u044C \u0432\u0441\u0435\u0445 \u0436\u0438\u0432\u043E\u0442\u043D\u044B\u0445 \u0438 \u0438\u0445 \u0434\u043E\u043C\u0430!';
+        var maxStars = LEVELS.length * 3;
+        document.getElementById('victory-stars').textContent = repeatStr('\u2B50', total) + repeatStr('\u2606', maxStars - total);
+        document.getElementById('victory-score').textContent = total + ' \u0438\u0437 ' + maxStars + ' \u0437\u0432\u0451\u0437\u0434';
         showScreen('victory');
+        spawnConfetti();
         sndVictory();
-        launchConfetti();
     }
 
+    function spawnConfetti() {
+        var container = document.getElementById('confetti-container');
+        container.innerHTML = '';
+        var colors = ['#00b894', '#55efc4', '#00cec9', '#fdcb6e', '#e74c3c', '#74b9ff', '#a29bfe', '#fd79a8'];
+        for (var i = 0; i < 60; i++) {
+            var el = document.createElement('div');
+            el.className = 'confetti';
+            el.style.left = (Math.random() * 100) + '%';
+            el.style.background = colors[Math.floor(Math.random() * colors.length)];
+            el.style.width = (6 + Math.random() * 8) + 'px';
+            el.style.height = (6 + Math.random() * 8) + 'px';
+            el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+            var dur = 1.5 + Math.random() * 2;
+            el.style.webkitAnimationDuration = dur + 's';
+            el.style.animationDuration = dur + 's';
+            el.style.webkitAnimationDelay = (Math.random() * 1.5) + 's';
+            el.style.animationDelay = (Math.random() * 1.5) + 's';
+            container.appendChild(el);
+        }
+        setTimeout(function() { container.innerHTML = ''; }, 5000);
+    }
+
+    document.getElementById('next-btn').addEventListener('click', nextStep);
+
     document.getElementById('back-btn').addEventListener('click', function() {
-        ensureAudio(); sndClick();
+        sndClick();
         showScreen('map');
         renderMap();
     });
 
     document.getElementById('result-map-btn').addEventListener('click', function() {
-        ensureAudio(); sndClick();
+        sndClick();
         showScreen('map');
         renderMap();
     });
 
     document.getElementById('result-retry-btn').addEventListener('click', function() {
-        ensureAudio(); sndClick();
-        startLevel(currentLevel);
+        sndClick();
+        startLevel(currentLevel, currentLevelIdx);
     });
 
     document.getElementById('victory-map-btn').addEventListener('click', function() {
-        ensureAudio(); sndClick();
+        sndClick();
         showScreen('map');
         renderMap();
     });
 
-    function launchConfetti() {
-        var container = document.getElementById('confetti-container');
-        container.innerHTML = '';
-        var colors = ['#e74c3c','#f39c12','#2ecc71','#3498db','#9b59b6','#1abc9c','#e67e22','#fd79a8'];
-        for (var i = 0; i < 60; i++) {
-            (function() {
-                var el = document.createElement('div');
-                el.className = 'confetti';
-                el.style.left = (Math.random() * 100) + '%';
-                el.style.width = (6 + Math.random() * 8) + 'px';
-                el.style.height = (6 + Math.random() * 8) + 'px';
-                el.style.background = colors[Math.floor(Math.random() * colors.length)];
-                el.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
-                var dur = 1.5 + Math.random() * 2;
-                el.style.WebkitAnimationDuration = dur + 's';
-                el.style.animationDuration = dur + 's';
-                el.style.WebkitAnimationDelay = (Math.random() * 0.8) + 's';
-                el.style.animationDelay = (Math.random() * 0.8) + 's';
-                container.appendChild(el);
-                setTimeout(function() {
-                    if (el.parentNode) el.parentNode.removeChild(el);
-                }, (dur + 1) * 1000);
-            })();
-        }
-    }
+    document.body.addEventListener('touchstart', function() { ensureAudio(); }, { once: true });
+    document.body.addEventListener('click', function() { ensureAudio(); }, { once: true });
 
     renderMap();
 })();
