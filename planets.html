@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Планеты</title>
+    <style>
+        * { margin: 0; padding: 0; -webkit-box-sizing: border-box; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: -webkit-linear-gradient(315deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .screen { display: none; width: 94%; max-width: 520px; }
+        .screen.active { display: block; }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 32px;
+            padding: 32px 24px;
+            -webkit-box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+            box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+            text-align: center;
+            border: 3px solid #6c5ce7;
+            color: #333;
+        }
+
+        h1 { font-size: 28px; color: #6c5ce7; margin-bottom: 4px; }
+        h2 { font-size: 22px; color: #555; margin-bottom: 16px; }
+
+        .subtitle { font-size: 15px; color: #636e72; margin-bottom: 20px; }
+
+        .map-path {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-orient: vertical;
+            -webkit-flex-direction: column;
+            flex-direction: column;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            padding: 12px 0;
+            max-height: 55vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .map-node {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            padding: 14px 18px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 380px;
+            cursor: pointer;
+            -webkit-transition: all 0.2s;
+            transition: all 0.2s;
+            background: #f8f5ff;
+            border: 3px solid #e8e0f0;
+            margin: 4px 0;
+        }
+
+        .map-node.locked { opacity: 0.4; cursor: default; }
+
+        .map-node.current {
+            border-color: #6c5ce7;
+            background: #f0ebff;
+            -webkit-box-shadow: 0 4px 20px rgba(108,92,231,0.25);
+            box-shadow: 0 4px 20px rgba(108,92,231,0.25);
+            -webkit-animation: pulse-border 2s ease-in-out infinite;
+            animation: pulse-border 2s ease-in-out infinite;
+        }
+
+        @-webkit-keyframes pulse-border {
+            0%,100% { -webkit-box-shadow: 0 4px 20px rgba(108,92,231,0.25); box-shadow: 0 4px 20px rgba(108,92,231,0.25); }
+            50% { -webkit-box-shadow: 0 4px 28px rgba(108,92,231,0.45); box-shadow: 0 4px 28px rgba(108,92,231,0.45); }
+        }
+        @keyframes pulse-border {
+            0%,100% { box-shadow: 0 4px 20px rgba(108,92,231,0.25); }
+            50% { box-shadow: 0 4px 28px rgba(108,92,231,0.45); }
+        }
+
+        .map-node.completed { border-color: #00b894; background: #f0faf6; }
+        .map-node.final-node { border-color: #fdcb6e; background: #fffdf5; }
+        .map-node.final-node.completed { border-color: #f39c12; background: #fff9e6; }
+
+        .map-connector { width: 4px; height: 12px; background: #e0d8ee; border-radius: 2px; }
+        .map-connector.done { background: #00b894; }
+
+        .node-icon {
+            font-size: 36px;
+            width: 52px;
+            height: 52px;
+            line-height: 52px;
+            text-align: center;
+            -webkit-flex-shrink: 0;
+            flex-shrink: 0;
+            margin-right: 12px;
+        }
+
+        .node-info { text-align: left; -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; }
+        .node-title { font-weight: 700; font-size: 15px; color: #333; }
+        .node-desc { font-size: 12px; color: #999; margin-top: 2px; }
+        .node-stars { font-size: 20px; -webkit-flex-shrink: 0; flex-shrink: 0; letter-spacing: 2px; margin-left: 8px; }
+
+        .level-header {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            -webkit-box-pack: justify;
+            -webkit-justify-content: space-between;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .icon-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            text-align: center;
+            line-height: 48px;
+            -webkit-transition: all 0.2s;
+            transition: all 0.2s;
+        }
+
+        .back-btn { background: #f0ebff; color: #6c5ce7; }
+
+        .score-badge {
+            background: #f0ebff;
+            color: #6c5ce7;
+            font-weight: 700;
+            font-size: 16px;
+            padding: 8px 16px;
+            border-radius: 16px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 12px;
+            background: #f0e6ff;
+            border-radius: 6px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #6c5ce7;
+            border-radius: 6px;
+            -webkit-transition: width 0.4s ease;
+            transition: width 0.4s ease;
+            width: 0%;
+        }
+
+        .question-emoji {
+            font-size: 84px;
+            margin: 12px 0 8px;
+            -webkit-animation: emoji-bounce 2s ease-in-out infinite;
+            animation: emoji-bounce 2s ease-in-out infinite;
+        }
+
+        @-webkit-keyframes emoji-bounce {
+            0%,100% { -webkit-transform: scale(1) translateY(0); }
+            50% { -webkit-transform: scale(1.1) translateY(-10px); }
+        }
+        @keyframes emoji-bounce {
+            0%,100% { transform: scale(1) translateY(0); }
+            50% { transform: scale(1.1) translateY(-10px); }
+        }
+
+        .question-text {
+            font-size: 20px;
+            font-weight: 700;
+            color: #555;
+            margin-bottom: 20px;
+            min-height: 60px;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+        }
+
+        .round-info { font-size: 14px; color: #b0a0c0; margin-bottom: 6px; }
+
+        .choices {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-orient: vertical;
+            -webkit-flex-direction: column;
+            flex-direction: column;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .choice-btn {
+            width: 100%;
+            max-width: 320px;
+            padding: 14px 20px;
+            font-size: 18px;
+            font-weight: 700;
+            border: 3px solid #e8e0f0;
+            border-radius: 20px;
+            background: #fff;
+            color: #333;
+            cursor: pointer;
+            -webkit-transition: all 0.15s;
+            transition: all 0.15s;
+            -webkit-box-shadow: 0 4px 0 #e0d8ee;
+            box-shadow: 0 4px 0 #e0d8ee;
+            margin: 6px 0;
+            outline: none;
+        }
+
+        .choice-btn.correct {
+            border-color: #00b894;
+            background: #e8f8f0;
+            color: #00b894;
+            -webkit-box-shadow: 0 4px 0 #00a884;
+            box-shadow: 0 4px 0 #00a884;
+        }
+
+        .choice-btn.wrong {
+            border-color: #e74c3c;
+            background: #fdeaea;
+            color: #e74c3c;
+            -webkit-box-shadow: 0 4px 0 #c0392b;
+            box-shadow: 0 4px 0 #c0392b;
+        }
+
+        .choice-btn:disabled { cursor: default; }
+
+        .message { font-size: 20px; font-weight: 700; min-height: 32px; margin-bottom: 12px; }
+        .message.correct { color: #00b894; }
+        .message.wrong { color: #e74c3c; }
+
+        .btn-big {
+            padding: 14px 36px;
+            font-size: 18px;
+            font-weight: 700;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            -webkit-transition: all 0.2s;
+            transition: all 0.2s;
+            display: inline-block;
+            -webkit-box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+            box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+            margin: 4px;
+        }
+
+        .btn-primary { background: #6c5ce7; color: #fff; }
+        .btn-secondary { background: #e0d5ff; color: #6c5ce7; }
+        .btn-success { background: #00b894; color: #fff; }
+
+        .next-btn { display: none; }
+
+        .result-icon { font-size: 72px; margin: 12px 0; }
+        .result-stars { font-size: 48px; margin: 12px 0; letter-spacing: 6px; }
+        .result-score { font-size: 20px; color: #555; margin-bottom: 6px; }
+        .result-msg { font-size: 17px; color: #b0a0c0; margin-bottom: 24px; }
+
+        .result-actions {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            -webkit-flex-wrap: wrap;
+            flex-wrap: wrap;
+        }
+
+        .victory-trophy {
+            font-size: 88px;
+            margin: 12px 0;
+            -webkit-animation: trophy-bounce 1s ease infinite;
+            animation: trophy-bounce 1s ease infinite;
+        }
+
+        @-webkit-keyframes trophy-bounce {
+            0%,100% { -webkit-transform: translateY(0) rotate(0); }
+            25% { -webkit-transform: translateY(-12px) rotate(-5deg); }
+            75% { -webkit-transform: translateY(-12px) rotate(5deg); }
+        }
+        @keyframes trophy-bounce {
+            0%,100% { transform: translateY(0) rotate(0); }
+            25% { transform: translateY(-12px) rotate(-5deg); }
+            75% { transform: translateY(-12px) rotate(5deg); }
+        }
+
+        .confetti-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            overflow: hidden;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            -webkit-animation: confetti-fall linear forwards;
+            animation: confetti-fall linear forwards;
+        }
+
+        @-webkit-keyframes confetti-fall {
+            to { top: 110vh; -webkit-transform: rotate(720deg); }
+        }
+        @keyframes confetti-fall {
+            to { top: 110vh; transform: rotate(720deg); }
+        }
+
+        .total-stars-badge {
+            display: inline-block;
+            background: #fdcb6e;
+            color: #d35400;
+            font-weight: 700;
+            font-size: 16px;
+            padding: 6px 18px;
+            border-radius: 24px;
+            margin-bottom: 16px;
+            -webkit-box-shadow: 0 3px 0 #e6b43a;
+            box-shadow: 0 3px 0 #e6b43a;
+        }
+
+        .mascot {
+            font-size: 64px;
+            margin-bottom: 4px;
+            -webkit-animation: mascot-wave 3s ease-in-out infinite;
+            animation: mascot-wave 3s ease-in-out infinite;
+        }
+
+        @-webkit-keyframes mascot-wave {
+            0%,100% { -webkit-transform: rotate(0); }
+            25% { -webkit-transform: rotate(-8deg); }
+            75% { -webkit-transform: rotate(8deg); }
+        }
+        @keyframes mascot-wave {
+            0%,100% { transform: rotate(0); }
+            25% { transform: rotate(-8deg); }
+            75% { transform: rotate(8deg); }
+        }
+
+        .sound-toggle {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+<button class="icon-btn sound-toggle" id="sound-toggle" title="Звук">&#x1F50A;</button>
+
+<div class="screen active" id="screen-map">
+    <div class="card">
+        <div class="mascot">&#x1F98A;</div>
+        <h1>&#x1F680; Планеты</h1>
+        <div class="subtitle">Изучи солнечную систему!</div>
+        <div class="total-stars-badge" id="total-stars-badge"></div>
+        <div class="map-path" id="map-path"></div>
+        <div style="margin-top: 16px;">
+            <button class="btn-big btn-secondary" onclick="location.href='index.html'">&#x1F3E0; Домой</button>
+        </div>
+    </div>
+</div>
+
+<div class="screen" id="screen-game">
+    <div class="card">
+        <div class="level-header">
+            <button class="icon-btn back-btn" id="back-btn">&#x1F3E0;</button>
+            <div id="level-title" style="font-weight:700;font-size:16px;color:#6c5ce7;"></div>
+            <div class="score-badge" id="game-score"></div>
+        </div>
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="round-info" id="round-info"></div>
+        <div class="question-emoji" id="question-emoji"></div>
+        <div class="question-text" id="question-text"></div>
+        <div class="choices" id="choices"></div>
+        <div class="message" id="message"></div>
+        <button class="btn-big btn-primary next-btn" id="next-btn"></button>
+    </div>
+</div>
+
+<div class="screen" id="screen-result">
+    <div class="card">
+        <div class="result-icon" id="result-icon"></div>
+        <h2 id="result-title"></h2>
+        <div class="result-stars" id="result-stars"></div>
+        <div class="result-score" id="result-score"></div>
+        <div class="result-msg" id="result-msg"></div>
+        <div class="result-actions">
+            <button class="btn-big btn-secondary" id="result-map-btn">&#x1F5FA;&#xFE0F; Карта</button>
+            <button class="btn-big btn-success" id="result-retry-btn">&#x1F504; Ещё раз</button>
+        </div>
+    </div>
+</div>
+
+<div class="screen" id="screen-victory">
+    <div class="card">
+        <div class="victory-trophy">&#x1F3C6;</div>
+        <h1>Ура! Победа!</h1>
+        <div class="result-msg" style="margin-top:12px;">Ты настоящий знаток космоса! Все планеты изучены!</div>
+        <div class="result-stars" id="victory-stars"></div>
+        <div class="result-score" id="victory-score"></div>
+        <button class="btn-big btn-primary" id="victory-map-btn" style="margin-top:16px;">&#x1F5FA;&#xFE0F; К карте</button>
+    </div>
+</div>
+
+<div class="confetti-container" id="confetti-container"></div>
+
+<script>
+(function() {
+    "use strict";
+
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    var audioCtx = null;
+    var soundEnabled = true;
+
+    function ensureAudio() {
+        if (!audioCtx && AudioCtx) audioCtx = new AudioCtx();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, duration, type, vol) {
+        if (!soundEnabled || !audioCtx) return;
+        try {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(vol || 0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(0);
+            osc.stop(audioCtx.currentTime + duration);
+        } catch(e) {}
+    }
+
+    function sndCorrect() {
+        playTone(523, 0.12, 'sine', 0.25);
+        setTimeout(function() { playTone(659, 0.12, 'sine', 0.25); }, 80);
+        setTimeout(function() { playTone(784, 0.2, 'sine', 0.25); }, 160);
+    }
+
+    function sndWrong() {
+        playTone(300, 0.15, 'square', 0.15);
+        setTimeout(function() { playTone(250, 0.25, 'square', 0.12); }, 120);
+    }
+
+    function sndClick() {
+        playTone(880, 0.06, 'sine', 0.12);
+    }
+
+    function sndStar() {
+        var notes = [523, 659, 784, 1047];
+        for (var i = 0; i < notes.length; i++) {
+            (function(n, delay) {
+                setTimeout(function() { playTone(n, 0.2, 'sine', 0.2); }, delay);
+            })(notes[i], i * 120);
+        }
+    }
+
+    function sndVictory() {
+        var notes = [523, 659, 784, 880, 1047, 1175, 1319, 1568];
+        for (var i = 0; i < notes.length; i++) {
+            (function(n, delay) {
+                setTimeout(function() { playTone(n, 0.25, 'triangle', 0.2); }, delay);
+            })(notes[i], i * 100);
+        }
+    }
+
+    var toggleBtn = document.getElementById('sound-toggle');
+    toggleBtn.addEventListener('click', function() {
+        soundEnabled = !soundEnabled;
+        toggleBtn.textContent = soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07';
+    });
+
+    var PLANETS = [
+        { name: 'Меркурий', emoji: '\u26AA', desc: 'Самая маленькая планета', order: 1, color: '#95a5a6' },
+        { name: 'Венера', emoji: '\uD83C\uDF25', desc: 'Самая горячая планета', order: 2, color: '#f39c12' },
+        { name: 'Земля', emoji: '\uD83C\uDF0D', desc: 'Наша родная планета', order: 3, color: '#3498db' },
+        { name: 'Марс', emoji: '\uD83D\uDD34', desc: 'Красная планета', order: 4, color: '#e74c3c' },
+        { name: 'Юпитер', emoji: '\uD83D\uDFE0', desc: 'Самая большая планета', order: 5, color: '#d35400' },
+        { name: 'Сатурн', emoji: '\uD83E\uDE90', desc: 'Планета с большими кольцами', order: 6, color: '#f1c40f' },
+        { name: 'Уран', emoji: '\uD83E\uDDC3', desc: 'Самая холодная планета', order: 7, color: '#1abc9c' },
+        { name: 'Нептун', emoji: '\uD83D\uDD35', desc: 'Самая дальняя планета', order: 8, color: '#2980b9' }
+    ];
+
+    var EXTRA_FACTS = [
+        { name: 'Меркурий', facts: ['Ближайшая к Солнцу планета', 'На ней нет атмосферы', 'Очень быстро летит вокруг Солнца'] },
+        { name: 'Венера', facts: ['Утренний и вечерний «звезда»', 'Вращается в обратную сторону', 'Похожа по размеру на Землю'] },
+        { name: 'Земля', facts: ['У этой планеты есть Луна', 'Единственная планета с жизнью', 'Покрыта океанами'] },
+        { name: 'Марс', facts: ['У этой планеты две маленькие луны', 'На ней находится вулкан Олимп', 'Похожа на пустыню'] },
+        { name: 'Юпитер', facts: ['У этой планеты есть Большое Красное Пятно', 'У этой планеты больше всего спутников', 'Газовый гигант'] },
+        { name: 'Сатурн', facts: ['Вторая по величине планета', 'Ее кольца сделаны из льда и пыли', 'Могла бы плавать в воде'] },
+        { name: 'Уран', facts: ['Газовый гигант бирюзового цвета', 'Планета, которая «лежит на боку»', 'В ней много льда'] },
+        { name: 'Нептун', facts: ['Синий ледяной гигант', 'На ней дуют самые сильные ветры', 'Ее открыли с помощью математики'] }
+    ];
+
+    function getLevelQuestions(levelIdx) {
+        var questions = [];
+        var i, p, other;
+
+        if (levelIdx === 0) { // Pictures
+            for (i = 0; i < PLANETS.length; i++) {
+                p = PLANETS[i];
+                questions.push({
+                    emoji: p.emoji,
+                    text: 'Как называется эта планета?',
+                    answer: p.name,
+                    wrong: getWrongChoices(p.name, 3)
+                });
+            }
+        } else if (levelIdx === 1) { // Descriptions Easy
+            for (i = 0; i < PLANETS.length; i++) {
+                p = PLANETS[i];
+                questions.push({
+                    emoji: '?',
+                    text: p.desc,
+                    answer: p.name,
+                    wrong: getWrongChoices(p.name, 3)
+                });
+            }
+        } else if (levelIdx === 2) { // Order
+            for (i = 0; i < PLANETS.length; i++) {
+                p = PLANETS[i];
+                questions.push({
+                    emoji: '\u2600\uFE0F',
+                    text: 'Какая планета ' + p.order + '-я от Солнца?',
+                    answer: p.name,
+                    wrong: getWrongChoices(p.name, 3)
+                });
+            }
+        } else if (levelIdx === 3) { // Facts Mixed
+            for (i = 0; i < EXTRA_FACTS.length; i++) {
+                p = EXTRA_FACTS[i];
+                questions.push({
+                    emoji: '?',
+                    text: p.facts[0],
+                    answer: p.name,
+                    wrong: getWrongChoices(p.name, 3)
+                });
+            }
+        } else if (levelIdx === 4) { // Facts Harder
+            for (i = 0; i < EXTRA_FACTS.length; i++) {
+                p = EXTRA_FACTS[i];
+                var fact = p.facts[Math.floor(Math.random() * 2) + 1];
+                questions.push({
+                    emoji: '?',
+                    text: fact,
+                    answer: p.name,
+                    wrong: getWrongChoices(p.name, 3)
+                });
+            }
+        } else { // Mixed Final
+            var all = [];
+            for (var l = 0; l < 5; l++) all = all.concat(getLevelQuestions(l));
+            questions = shuffle(all).slice(0, 10);
+        }
+
+        return shuffle(questions).slice(0, 10);
+    }
+
+    function getWrongChoices(correct, count) {
+        var names = PLANETS.map(function(p) { return p.name; });
+        var filtered = names.filter(function(n) { return n !== correct; });
+        return shuffle(filtered).slice(0, count);
+    }
+
+    var LEVELS = [
+        { id: 'l1', title: 'Узнай планету', desc: 'Угадай по картинке', icon: '\uD83D\uDC40' },
+        { id: 'l2', title: 'Описания планет', desc: 'Угадай по описанию', icon: '\uD83D\uDCD6' },
+        { id: 'l3', title: 'Порядок планет', desc: 'Кто какой от Солнца?', icon: '\uD83D\uDD22' },
+        { id: 'l4', title: 'Интересные факты', desc: 'Необычные подробности', icon: '\uD83E\uDDEA' },
+        { id: 'l5', title: 'Тайны космоса', desc: 'Для настоящих ученых', icon: '\uD83E\uDDD1\u200D\uD83D\uDD2C' },
+        { id: 'l6', title: 'Мастер вселенной', desc: 'Финальное испытание!', icon: '\uD83D\uDC51', isFinal: true }
+    ];
+
+    var STORAGE_KEY = 'planets_game_state';
+    var gameState = loadState();
+    var currentLevelIdx = null;
+    var roundQuestions = [];
+    var roundIndex = 0;
+    var roundScore = 0;
+    var answered = false;
+
+    function loadState() {
+        try {
+            var s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            if (s && s.levels) return s;
+        } catch(e) {}
+        var levels = {};
+        for (var i = 0; i < LEVELS.length; i++) {
+            levels[LEVELS[i].id] = { stars: 0, unlocked: i === 0 };
+        }
+        return { levels: levels };
+    }
+
+    function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+    }
+
+    function showScreen(id) {
+        var screens = document.querySelectorAll('.screen');
+        for (var i = 0; i < screens.length; i++) {
+            screens[i].className = screens[i].className.replace(' active', '').replace('active', '');
+        }
+        var el = document.getElementById('screen-' + id);
+        if (el) el.className += ' active';
+    }
+
+    function getTotalStars() {
+        var total = 0;
+        for (var k in gameState.levels) total += gameState.levels[k].stars;
+        return total;
+    }
+
+    function shuffle(arr) {
+        var a = arr.slice(0);
+        for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = a[i];
+            a[i] = a[j];
+            a[j] = tmp;
+        }
+        return a;
+    }
+
+    function renderMap() {
+        var container = document.getElementById('map-path');
+        container.innerHTML = '';
+        document.getElementById('total-stars-badge').textContent = '\u2B50 ' + getTotalStars();
+
+        for (var i = 0; i < LEVELS.length; i++) {
+            var level = LEVELS[i];
+            var state = gameState.levels[level.id];
+
+            var node = document.createElement('div');
+            node.className = 'map-node';
+            if (!state.unlocked) node.className += ' locked';
+            else if (state.stars === 0) node.className += ' current';
+            else if (state.stars > 0) node.className += ' completed';
+            if (level.isFinal) node.className += ' final-node';
+
+            var starsHtml = '';
+            for (var s = 0; s < 3; s++) {
+                starsHtml += s < state.stars ? '\u2B50' : '\u2606';
+            }
+
+            node.innerHTML = 
+                '<div class="node-icon">' + level.icon + '</div>' +
+                '<div class="node-info">' +
+                    '<div class="node-title">' + level.title + '</div>' +
+                    '<div class="node-desc">' + level.desc + '</div>' +
+                '</div>' +
+                '<div class="node-stars">' + (state.unlocked ? starsHtml : '\uD83D\uDD12') + '</div>';
+
+            if (state.unlocked) {
+                (function(idx) {
+                    node.addEventListener('click', function() {
+                        sndClick();
+                        startLevel(idx);
+                    });
+                })(i);
+            }
+
+            container.appendChild(node);
+
+            if (i < LEVELS.length - 1) {
+                var conn = document.createElement('div');
+                conn.className = 'map-connector';
+                if (state.stars > 0) conn.className += ' done';
+                container.appendChild(conn);
+            }
+        }
+    }
+
+    function startLevel(idx) {
+        ensureAudio();
+        currentLevelIdx = idx;
+        roundQuestions = getLevelQuestions(idx);
+        roundIndex = 0;
+        roundScore = 0;
+        
+        document.getElementById('level-title').textContent = LEVELS[idx].title;
+        showScreen('game');
+        nextRound();
+    }
+
+    function nextRound() {
+        if (roundIndex >= roundQuestions.length) {
+            finishLevel();
+            return;
+        }
+
+        answered = false;
+        var q = roundQuestions[roundIndex];
+        document.getElementById('round-info').textContent = 'Вопрос ' + (roundIndex + 1) + ' из ' + roundQuestions.length;
+        document.getElementById('game-score').textContent = '\u2B50 ' + roundScore;
+        document.getElementById('progress-bar').style.width = (roundIndex / roundQuestions.length * 100) + '%';
+        document.getElementById('question-emoji').textContent = q.emoji;
+        document.getElementById('question-text').textContent = q.text;
+        document.getElementById('message').textContent = '';
+        document.getElementById('next-btn').style.display = 'none';
+
+        var choices = shuffle([q.answer].concat(q.wrong));
+        var container = document.getElementById('choices');
+        container.innerHTML = '';
+
+        for (var i = 0; i < choices.length; i++) {
+            var btn = document.createElement('button');
+            btn.className = 'choice-btn';
+            btn.textContent = choices[i];
+            (function(choice) {
+                btn.addEventListener('click', function() {
+                    checkAnswer(choice, this);
+                });
+            })(choices[i]);
+            container.appendChild(btn);
+        }
+    }
+
+    function checkAnswer(choice, btn) {
+        if (answered) return;
+        answered = true;
+        ensureAudio();
+
+        var q = roundQuestions[roundIndex];
+        var btns = document.querySelectorAll('.choice-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].disabled = true;
+
+        if (choice === q.answer) {
+            btn.className += ' correct';
+            document.getElementById('message').textContent = 'Верно! \uD83C\uDF1F';
+            document.getElementById('message').className = 'message correct';
+            roundScore++;
+            sndCorrect();
+        } else {
+            btn.className += ' wrong';
+            document.getElementById('message').textContent = 'Ошибка! Это ' + q.answer;
+            document.getElementById('message').className = 'message wrong';
+            sndWrong();
+            for (var j = 0; j < btns.length; j++) {
+                if (btns[j].textContent === q.answer) btns[j].className += ' correct';
+            }
+        }
+
+        var nextBtn = document.getElementById('next-btn');
+        nextBtn.textContent = (roundIndex === roundQuestions.length - 1) ? 'Показать результат' : 'Дальше';
+        nextBtn.style.display = 'inline-block';
+    }
+
+    document.getElementById('next-btn').addEventListener('click', function() {
+        sndClick();
+        roundIndex++;
+        nextRound();
+    });
+
+    function finishLevel() {
+        var stars = 1;
+        if (roundScore >= roundQuestions.length) stars = 3;
+        else if (roundScore >= roundQuestions.length * 0.7) stars = 2;
+
+        var levelId = LEVELS[currentLevelIdx].id;
+        if (stars > gameState.levels[levelId].stars) {
+            gameState.levels[levelId].stars = stars;
+        }
+
+        if (stars >= 1 && currentLevelIdx < LEVELS.length - 1) {
+            gameState.levels[LEVELS[currentLevelIdx + 1].id].unlocked = true;
+        }
+
+        saveState();
+
+        var isGameVictory = (currentLevelIdx === LEVELS.length - 1 && stars >= 1);
+        if (isGameVictory) {
+            showVictory(stars);
+        } else {
+            showResult(stars);
+        }
+    }
+
+    function showResult(stars) {
+        showScreen('result');
+        document.getElementById('result-icon').textContent = stars >= 2 ? '\uD83C\uDF89' : '\uD83D\uDCAA';
+        document.getElementById('result-title').textContent = stars >= 2 ? 'Отлично!' : 'Хорошо!';
+        
+        var starsHtml = '';
+        for (var i = 0; i < 3; i++) starsHtml += i < stars ? '\u2B50' : '\u2606';
+        document.getElementById('result-stars').textContent = starsHtml;
+        document.getElementById('result-score').textContent = 'Правильных ответов: ' + roundScore + ' из ' + roundQuestions.length;
+        document.getElementById('result-msg').textContent = stars === 3 ? 'Ты настоящий космонавт!' : 'Попробуй еще раз, чтобы получить 3 звезды!';
+        
+        if (stars === 3) {
+            spawnConfetti();
+            sndStar();
+        }
+    }
+
+    function showVictory(stars) {
+        showScreen('victory');
+        var starsHtml = '';
+        for (var i = 0; i < 3; i++) starsHtml += i < stars ? '\u2B50' : '\u2606';
+        document.getElementById('victory-stars').textContent = starsHtml;
+        document.getElementById('victory-score').textContent = 'Итоговый счет: ' + roundScore + ' из ' + roundQuestions.length;
+        spawnConfetti();
+        sndVictory();
+    }
+
+    function spawnConfetti() {
+        var container = document.getElementById('confetti-container');
+        container.innerHTML = '';
+        var colors = ['#f1c40f', '#e67e22', '#e74c3c', '#3498db', '#2ecc71', '#9b59b6'];
+        for (var i = 0; i < 50; i++) {
+            var c = document.createElement('div');
+            c.className = 'confetti';
+            c.style.left = Math.random() * 100 + 'vw';
+            c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            c.style.width = (Math.random() * 8 + 5) + 'px';
+            c.style.height = (Math.random() * 8 + 5) + 'px';
+            c.style.webkitAnimationDuration = (Math.random() * 2 + 1) + 's';
+            c.style.animationDuration = (Math.random() * 2 + 1) + 's';
+            c.style.webkitAnimationDelay = (Math.random() * 0.5) + 's';
+            c.style.animationDelay = (Math.random() * 0.5) + 's';
+            container.appendChild(c);
+        }
+    }
+
+    document.getElementById('back-btn').addEventListener('click', function() {
+        sndClick();
+        showScreen('map');
+        renderMap();
+    });
+
+    document.getElementById('result-map-btn').addEventListener('click', function() {
+        sndClick();
+        showScreen('map');
+        renderMap();
+    });
+
+    document.getElementById('result-retry-btn').addEventListener('click', function() {
+        sndClick();
+        startLevel(currentLevelIdx);
+    });
+
+    document.getElementById('victory-map-btn').addEventListener('click', function() {
+        sndClick();
+        showScreen('map');
+        renderMap();
+    });
+
+    renderMap();
+})();
+</script>
+</body>
+</html>
