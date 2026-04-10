@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Продолжи ряд</title>
+    <style>
+        * { margin: 0; padding: 0; -webkit-box-sizing: border-box; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: -webkit-linear-gradient(315deg, #74b9ff 0%, #a29bfe 50%, #fd79a8 100%);
+            background: linear-gradient(135deg, #74b9ff 0%, #a29bfe 50%, #fd79a8 100%);
+            min-height: 100vh;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .screen { display: none; width: 94%; max-width: 520px; }
+        .screen.active { display: block; }
+
+        .card {
+            background: #fff;
+            border-radius: 32px;
+            padding: 32px 24px;
+            -webkit-box-shadow: 0 16px 48px rgba(0,0,0,0.2);
+            box-shadow: 0 16px 48px rgba(0,0,0,0.2);
+            text-align: center;
+            border: 3px solid #f0e6ff;
+        }
+
+        h1 { font-size: 28px; color: #6c5ce7; margin-bottom: 4px; }
+        h2 { font-size: 22px; color: #555; margin-bottom: 16px; }
+
+        .subtitle { font-size: 15px; color: #b0a0c0; margin-bottom: 20px; }
+
+        .map-path {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-orient: vertical;
+            -webkit-flex-direction: column;
+            flex-direction: column;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            padding: 12px 0;
+            max-height: 55vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .map-node {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            padding: 14px 18px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 380px;
+            cursor: pointer;
+            -webkit-transition: all 0.2s;
+            transition: all 0.2s;
+            background: #f8f5ff;
+            border: 3px solid #e8e0f0;
+        }
+
+        .map-node.locked { opacity: 0.4; cursor: default; }
+
+        .map-node.current {
+            border-color: #6c5ce7;
+            background: #f0ebff;
+            -webkit-box-shadow: 0 4px 20px rgba(108,92,231,0.25);
+            box-shadow: 0 4px 20px rgba(108,92,231,0.25);
+            -webkit-animation: pulse-border 2s ease-in-out infinite;
+            animation: pulse-border 2s ease-in-out infinite;
+        }
+
+        @-webkit-keyframes pulse-border {
+            0%,100% { -webkit-box-shadow: 0 4px 20px rgba(108,92,231,0.25); box-shadow: 0 4px 20px rgba(108,92,231,0.25); }
+            50% { -webkit-box-shadow: 0 4px 28px rgba(108,92,231,0.45); box-shadow: 0 4px 28px rgba(108,92,231,0.45); }
+        }
+        @keyframes pulse-border {
+            0%,100% { -webkit-box-shadow: 0 4px 20px rgba(108,92,231,0.25); box-shadow: 0 4px 20px rgba(108,92,231,0.25); }
+            50% { -webkit-box-shadow: 0 4px 28px rgba(108,92,231,0.45); box-shadow: 0 4px 28px rgba(108,92,231,0.45); }
+        }
+
+        .map-node.completed { border-color: #00b894; background: #f0faf6; }
+        .map-node.final-node { border-color: #fdcb6e; background: #fffdf5; }
+        .map-node.final-node.completed { border-color: #f39c12; background: #fff9e6; }
+
+        .map-connector { width: 4px; height: 18px; background: #e0d8ee; border-radius: 2px; margin: 0 auto; }
+        .map-connector.done { background: #00b894; }
+
+        .node-icon {
+            font-size: 36px; width: 52px; height: 52px; line-height: 52px;
+            text-align: center; -webkit-flex-shrink: 0; flex-shrink: 0; margin-right: 12px;
+        }
+        .node-info { text-align: left; -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; }
+        .node-title { font-weight: 700; font-size: 15px; color: #333; }
+        .node-desc { font-size: 12px; color: #999; margin-top: 2px; }
+        .node-stars { font-size: 20px; -webkit-flex-shrink: 0; flex-shrink: 0; letter-spacing: 2px; margin-left: 8px; }
+
+        .level-header {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            -webkit-box-pack: justify;
+            -webkit-justify-content: space-between;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .icon-btn {
+            width: 48px; height: 48px; border-radius: 16px; border: none;
+            font-size: 24px; cursor: pointer; text-align: center; line-height: 48px;
+            -webkit-transition: all 0.2s; transition: all 0.2s;
+        }
+        .back-btn { background: #f0ebff; color: #6c5ce7; }
+
+        .score-badge {
+            background: #f0ebff; color: #6c5ce7; font-weight: 700;
+            font-size: 16px; padding: 8px 16px; border-radius: 16px;
+        }
+
+        .progress-bar-container {
+            width: 100%; height: 12px; background: #f0e6ff;
+            border-radius: 6px; margin-bottom: 16px; overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%; background: #6c5ce7; border-radius: 6px;
+            -webkit-transition: width 0.4s ease; transition: width 0.4s ease;
+        }
+
+        .round-info { font-size: 14px; color: #b0a0c0; margin-bottom: 8px; }
+
+        .pattern-instruction {
+            font-size: 16px; font-weight: 700; color: #6c5ce7; margin-bottom: 12px;
+        }
+
+        .pattern-wrapper {
+            margin: 8px auto 20px;
+            text-align: center;
+        }
+
+        .pattern-row {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            -webkit-flex-wrap: wrap;
+            flex-wrap: wrap;
+        }
+
+        .pattern-item {
+            width: 46px; height: 46px; font-size: 30px;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: #f0e6ff;
+            border: 2px solid #e0d8ee;
+            margin: 3px;
+        }
+
+        .pattern-item.cycle-start {
+            border-top: 3px solid #a29bfe;
+        }
+
+        .pattern-item.unknown {
+            background: #fff8e1;
+            border: 3px dashed #fdcb6e;
+            font-size: 22px;
+            font-weight: 800;
+            color: #e6a817;
+        }
+
+        .pattern-item.unknown.correct {
+            background: #e8f8f0;
+            border: 3px solid #00b894;
+            color: #00b894;
+            -webkit-animation: pop 0.4s ease;
+            animation: pop 0.4s ease;
+        }
+
+        .pattern-item.unknown.wrong {
+            background: #fdeaea;
+            border: 3px solid #e74c3c;
+            color: #e74c3c;
+            -webkit-animation: shake 0.4s ease;
+            animation: shake 0.4s ease;
+        }
+
+        @-webkit-keyframes pop {
+            0% { -webkit-transform: scale(1); }
+            50% { -webkit-transform: scale(1.3); }
+            100% { -webkit-transform: scale(1); }
+        }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        @-webkit-keyframes shake {
+            0%,100% { -webkit-transform: translateX(0); }
+            25% { -webkit-transform: translateX(-8px); }
+            75% { -webkit-transform: translateX(8px); }
+        }
+        @keyframes shake {
+            0%,100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        .choices {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            -webkit-flex-wrap: wrap;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .choice-btn {
+            width: 74px; height: 74px; font-size: 38px;
+            border: 3px solid #e8e0f0;
+            border-radius: 20px;
+            background: #fff;
+            cursor: pointer;
+            -webkit-transition: all 0.15s;
+            transition: all 0.15s;
+            -webkit-box-shadow: 0 4px 0 #e0d8ee;
+            box-shadow: 0 4px 0 #e0d8ee;
+            margin: 6px;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-align: center;
+            -webkit-align-items: center;
+            align-items: center;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+        }
+
+        .choice-btn:active {
+            -webkit-transform: translateY(2px);
+            transform: translateY(2px);
+            -webkit-box-shadow: 0 2px 0 #e0d8ee;
+            box-shadow: 0 2px 0 #e0d8ee;
+        }
+
+        .choice-btn.correct {
+            border-color: #00b894;
+            background: #e8f8f0;
+            -webkit-box-shadow: 0 4px 0 #00a884;
+            box-shadow: 0 4px 0 #00a884;
+        }
+
+        .choice-btn.wrong {
+            border-color: #e74c3c;
+            background: #fdeaea;
+            -webkit-box-shadow: 0 4px 0 #c0392b;
+            box-shadow: 0 4px 0 #c0392b;
+        }
+
+        .choice-btn:disabled { cursor: default; }
+
+        .message { font-size: 20px; font-weight: 700; min-height: 32px; margin-bottom: 8px; }
+        .message.correct { color: #00b894; }
+        .message.wrong { color: #e74c3c; }
+
+        .btn-big {
+            padding: 14px 36px; font-size: 18px; font-weight: 700;
+            border: none; border-radius: 20px; cursor: pointer;
+            -webkit-transition: all 0.2s; transition: all 0.2s;
+            display: inline-block;
+            -webkit-box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+            box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+            margin: 4px;
+        }
+        .btn-primary { background: #6c5ce7; color: #fff; }
+        .btn-secondary { background: #e0d5ff; color: #6c5ce7; }
+        .btn-success { background: #00b894; color: #fff; }
+
+        .btn-big:active {
+            -webkit-transform: translateY(3px);
+            transform: translateY(3px);
+            -webkit-box-shadow: 0 1px 0 rgba(0,0,0,0.15);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.15);
+        }
+
+        .next-btn { display: none; }
+
+        .result-icon { font-size: 72px; margin: 12px 0; }
+        .result-stars { font-size: 48px; margin: 12px 0; letter-spacing: 6px; }
+        .result-score { font-size: 20px; color: #555; margin-bottom: 6px; }
+        .result-msg { font-size: 17px; color: #b0a0c0; margin-bottom: 24px; }
+
+        .result-actions {
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: flex;
+            -webkit-box-pack: center;
+            -webkit-justify-content: center;
+            justify-content: center;
+            -webkit-flex-wrap: wrap;
+            flex-wrap: wrap;
+        }
+
+        .victory-trophy {
+            font-size: 88px; margin: 12px 0;
+            -webkit-animation: trophy-bounce 1s ease infinite;
+            animation: trophy-bounce 1s ease infinite;
+        }
+
+        @-webkit-keyframes trophy-bounce {
+            0%,100% { -webkit-transform: translateY(0) rotate(0); }
+            25% { -webkit-transform: translateY(-12px) rotate(-5deg); }
+            75% { -webkit-transform: translateY(-12px) rotate(5deg); }
+        }
+        @keyframes trophy-bounce {
+            0%,100% { transform: translateY(0) rotate(0); }
+            25% { transform: translateY(-12px) rotate(-5deg); }
+            75% { transform: translateY(-12px) rotate(5deg); }
+        }
+
+        .confetti-container {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none; z-index: 999; overflow: hidden;
+        }
+
+        .confetti {
+            position: absolute; width: 10px; height: 10px; top: -10px;
+            -webkit-animation: confetti-fall linear forwards;
+            animation: confetti-fall linear forwards;
+        }
+
+        @-webkit-keyframes confetti-fall {
+            to { top: 110vh; -webkit-transform: rotate(720deg); }
+        }
+        @keyframes confetti-fall {
+            to { top: 110vh; transform: rotate(720deg); }
+        }
+
+        .total-stars-badge {
+            display: inline-block;
+            background: #fdcb6e; color: #d35400; font-weight: 700;
+            font-size: 16px; padding: 6px 18px; border-radius: 24px;
+            margin-bottom: 16px;
+            -webkit-box-shadow: 0 3px 0 #e6b43a; box-shadow: 0 3px 0 #e6b43a;
+        }
+
+        .mascot {
+            font-size: 64px; margin-bottom: 4px;
+            -webkit-animation: mascot-wave 3s ease-in-out infinite;
+            animation: mascot-wave 3s ease-in-out infinite;
+        }
+
+        @-webkit-keyframes mascot-wave {
+            0%,100% { -webkit-transform: rotate(0); }
+            25% { -webkit-transform: rotate(-8deg); }
+            75% { -webkit-transform: rotate(8deg); }
+        }
+        @keyframes mascot-wave {
+            0%,100% { transform: rotate(0); }
+            25% { transform: rotate(-8deg); }
+            75% { transform: rotate(8deg); }
+        }
+
+        .sound-toggle {
+            position: fixed; top: 16px; right: 16px; z-index: 100;
+        }
+
+        .pattern-label {
+            font-size: 12px; color: #b0a0c0; margin-top: 6px; margin-bottom: 2px;
+        }
+    </style>
+</head>
+<body>
+
+<button class="icon-btn sound-toggle" id="sound-toggle">&#x1F50A;</button>
+
+<div class="screen active" id="screen-map">
+    <div class="card">
+        <div class="mascot">&#x1F98A;</div>
+        <h1>&#x1F534;&#x1F535; Продолжи ряд!</h1>
+        <div class="subtitle">Найди закономерность и угадай, что дальше!</div>
+        <div class="total-stars-badge" id="total-stars-badge"></div>
+        <div class="map-path" id="map-path"></div>
+    </div>
+</div>
+
+<div class="screen" id="screen-game">
+    <div class="card">
+        <div class="level-header">
+            <button class="icon-btn back-btn" id="back-btn">&#x1F3E0;</button>
+            <div id="level-title" style="font-weight:700;font-size:16px;color:#6c5ce7;"></div>
+            <div class="score-badge" id="game-score"></div>
+        </div>
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="round-info" id="round-info"></div>
+        <div class="pattern-instruction">&#x1F914; Что идёт следующим?</div>
+        <div class="pattern-wrapper">
+            <div class="pattern-row" id="pattern-row"></div>
+            <div class="pattern-label" id="pattern-label"></div>
+        </div>
+        <div class="choices" id="choices"></div>
+        <div class="message" id="message"></div>
+        <button class="btn-big btn-primary next-btn" id="next-btn">Дальше &#x27A1;&#xFE0F;</button>
+    </div>
+</div>
+
+<div class="screen" id="screen-result">
+    <div class="card">
+        <div class="result-icon" id="result-icon"></div>
+        <h2 id="result-title"></h2>
+        <div class="result-stars" id="result-stars"></div>
+        <div class="result-score" id="result-score"></div>
+        <div class="result-msg" id="result-msg"></div>
+        <div class="result-actions">
+            <button class="btn-big btn-secondary" id="result-map-btn">&#x1F5FA;&#xFE0F; Карта</button>
+            <button class="btn-big btn-success" id="result-retry-btn">&#x1F504; Ещё раз</button>
+        </div>
+    </div>
+</div>
+
+<div class="screen" id="screen-victory">
+    <div class="card">
+        <div class="victory-trophy">&#x1F3C6;</div>
+        <h1>Ура! Победа!</h1>
+        <div class="result-msg" style="margin-top:12px;">Ты прошёл все уровни и стал мастером узоров!</div>
+        <div class="result-stars" id="victory-stars"></div>
+        <div class="result-score" id="victory-score"></div>
+        <button class="btn-big btn-primary" id="victory-map-btn" style="margin-top:16px;">&#x1F5FA;&#xFE0F; К карте</button>
+    </div>
+</div>
+
+<div class="confetti-container" id="confetti-container"></div>
+
+<script>
+(function() {
+    "use strict";
+
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    var audioCtx = null;
+    var soundEnabled = true;
+
+    function ensureAudio() {
+        if (!audioCtx && AudioCtx) audioCtx = new AudioCtx();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, duration, type, vol) {
+        if (!soundEnabled || !audioCtx) return;
+        try {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(vol || 0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(0);
+            osc.stop(audioCtx.currentTime + duration);
+        } catch(e) {}
+    }
+
+    function sndCorrect() {
+        playTone(523, 0.12, 'sine', 0.25);
+        setTimeout(function() { playTone(659, 0.12, 'sine', 0.25); }, 80);
+        setTimeout(function() { playTone(784, 0.2, 'sine', 0.25); }, 160);
+    }
+
+    function sndWrong() {
+        playTone(300, 0.15, 'square', 0.15);
+        setTimeout(function() { playTone(250, 0.25, 'square', 0.12); }, 120);
+    }
+
+    function sndClick() {
+        playTone(880, 0.06, 'sine', 0.12);
+    }
+
+    function sndStar() {
+        var notes = [523, 659, 784, 1047];
+        for (var i = 0; i < notes.length; i++) {
+            (function(n, delay) {
+                setTimeout(function() { playTone(n, 0.2, 'sine', 0.2); }, delay);
+            })(notes[i], i * 120);
+        }
+    }
+
+    function sndVictory() {
+        var notes = [523, 659, 784, 880, 1047, 1175, 1319, 1568];
+        for (var i = 0; i < notes.length; i++) {
+            (function(n, delay) {
+                setTimeout(function() { playTone(n, 0.25, 'triangle', 0.2); }, delay);
+            })(notes[i], i * 100);
+        }
+    }
+
+    function sndLevelStart() {
+        playTone(440, 0.1, 'sine', 0.15);
+        setTimeout(function() { playTone(554, 0.1, 'sine', 0.15); }, 80);
+        setTimeout(function() { playTone(659, 0.15, 'sine', 0.18); }, 160);
+    }
+
+    var toggleBtn = document.getElementById('sound-toggle');
+    toggleBtn.addEventListener('click', function() {
+        ensureAudio();
+        soundEnabled = !soundEnabled;
+        toggleBtn.innerHTML = soundEnabled ? '&#x1F50A;' : '&#x1F507;';
+    });
+
+    var POOLS = {
+        colors:    ['\uD83D\uDD34', '\uD83D\uDD35', '\uD83D\uDFE1', '\uD83D\uDFE2', '\uD83D\uDFE0', '\uD83D\uDFE3'],
+        shapes:    ['\u2B50', '\uD83C\uDF19', '\u2764\uFE0F', '\uD83D\uDC8E', '\uD83D\uDD36', '\uD83D\uDD37'],
+        animals:   ['\uD83D\uDC31', '\uD83D\uDC36', '\uD83D\uDC38', '\uD83D\uDC2D', '\uD83E\uDD8A', '\uD83D\uDC30'],
+        fruits:    ['\uD83C\uDF4E', '\uD83C\uDF4C', '\uD83C\uDF4A', '\uD83C\uDF47', '\uD83C\uDF53', '\uD83C\uDF51'],
+        weather:   ['\u2600\uFE0F', '\uD83C\uDF27\uFE0F', '\u2744\uFE0F', '\uD83C\uDF08', '\u26C5', '\u26A1'],
+        transport: ['\uD83D\uDE97', '\u2708\uFE0F', '\uD83D\uDE82', '\uD83D\uDEA2', '\uD83D\uDE81', '\uD83D\uDE80']
+    };
+
+    var ALL_ITEMS = [];
+    var poolKeys = ['colors', 'shapes', 'animals', 'fruits', 'weather', 'transport'];
+    for (var pi = 0; pi < poolKeys.length; pi++) {
+        var pk = poolKeys[pi];
+        for (var pj = 0; pj < POOLS[pk].length; pj++) {
+            ALL_ITEMS.push(POOLS[pk][pj]);
+        }
+    }
+
+    var TEMPLATES = {
+        ab:   { rule: [0,1],       itemCount: 2 },
+        aab:  { rule: [0,0,1],     itemCount: 2 },
+        abb:  { rule: [0,1,1],     itemCount: 2 },
+        abc:  { rule: [0,1,2],     itemCount: 3 },
+        abcd: { rule: [0,1,2,3],   itemCount: 4 },
+        abcb: { rule: [0,1,2,1],   itemCount: 3 },
+        aabb: { rule: [0,0,1,1],   itemCount: 2 }
+    };
+
+    var LEVELS = [
+        {
+            id: 'l1',
+            title: '\u0410\u0411 \u2014 \u041d\u0430\u0447\u0430\u043b\u043e',
+            desc: '\u041f\u0440\u043e\u0441\u0442\u043e\u0435 \u0447\u0435\u0440\u0435\u0434\u043e\u0432\u0430\u043d\u0438\u0435',
+            icon: '\uD83C\uDFAF',
+            templates: ['ab'],
+            pools: ['colors'],
+            choiceCount: 3,
+            roundsPerLevel: 10
+        },
+        {
+            id: 'l2',
+            title: '\u0410\u0410\u0411 \u2014 \u0423\u0434\u0432\u043e\u0435\u043d\u0438\u0435',
+            desc: '\u041e\u0434\u0438\u043d \u044d\u043b\u0435\u043c\u0435\u043d\u0442 \u043f\u043e\u0432\u0442\u043e\u0440\u044f\u0435\u0442\u0441\u044f',
+            icon: '\u2B50',
+            templates: ['aab', 'abb'],
+            pools: ['colors', 'shapes'],
+            choiceCount: 3,
+            roundsPerLevel: 10
+        },
+        {
+            id: 'l3',
+            title: '\u0410\u0411\u0412 \u2014 \u0422\u0440\u043e\u0439\u043a\u0430',
+            desc: '\u0422\u0440\u0438 \u0440\u0430\u0437\u043d\u044b\u0445 \u044d\u043b\u0435\u043c\u0435\u043d\u0442\u0430',
+            icon: '\uD83C\uDF08',
+            templates: ['abc'],
+            pools: ['colors', 'animals', 'fruits'],
+            choiceCount: 4,
+            roundsPerLevel: 10
+        },
+        {
+            id: 'l4',
+            title: '\u0410\u0411\u0412\u0413 \u2014 \u0427\u0435\u0442\u0432\u0451\u0440\u043a\u0430',
+            desc: '\u0427\u0435\u0442\u044b\u0440\u0435 \u044d\u043b\u0435\u043c\u0435\u043d\u0442\u0430!',
+            icon: '\uD83E\uDD8B',
+            templates: ['abcd'],
+            pools: ['colors', 'animals', 'weather'],
+            choiceCount: 4,
+            roundsPerLevel: 10
+        },
+        {
+            id: 'l5',
+            title: '\u0410\u0411\u0412-\u0411 \u2014 \u041f\u043e\u0432\u0442\u043e\u0440',
+            desc: '\u0421\u043b\u043e\u0436\u043d\u0435\u0435: \u0435\u0441\u0442\u044c \u043f\u043e\u0432\u0442\u043e\u0440\u044f\u044e\u0449\u0438\u0439\u0441\u044f',
+            icon: '\uD83D\uDD2E',
+            templates: ['abcb'],
+            pools: ['animals', 'fruits', 'shapes'],
+            choiceCount: 4,
+            roundsPerLevel: 10
+        },
+        {
+            id: 'l6',
+            title: '\u041c\u0430\u0441\u0442\u0435\u0440 \u0443\u0437\u043e\u0440\u043e\u0432',
+            desc: '\u0424\u0438\u043d\u0430\u043b\u044c\u043d\u044b\u0439 \u0432\u044b\u0437\u043e\u0432!',
+            icon: '\uD83D\uDC51',
+            templates: ['abcd', 'aabb', 'abcb'],
+            pools: ['colors', 'animals', 'fruits', 'shapes', 'transport'],
+            choiceCount: 4,
+            roundsPerLevel: 10,
+            isFinal: true
+        }
+    ];
+
+    var gameState = loadState();
+    var currentLevel = null;
+    var roundIndex = 0;
+    var roundScore = 0;
+    var answered = false;
+    var currentCorrect = '';
+    var currentPatternItems = [];
+
+    function loadState() {
+        try {
+            var s = JSON.parse(localStorage.getItem('patgame_state'));
+            if (s && s.levels) return s;
+        } catch(e) {}
+        var levels = {};
+        for (var i = 0; i < LEVELS.length; i++) {
+            levels[LEVELS[i].id] = { stars: 0, unlocked: false };
+        }
+        levels[LEVELS[0].id].unlocked = true;
+        return { levels: levels };
+    }
+
+    function saveState() {
+        localStorage.setItem('patgame_state', JSON.stringify(gameState));
+    }
+
+    function showScreen(id) {
+        var screens = document.querySelectorAll('.screen');
+        for (var i = 0; i < screens.length; i++) {
+            var cls = screens[i].className;
+            cls = cls.replace(/\s*active/g, '');
+            screens[i].className = cls;
+        }
+        var el = document.getElementById('screen-' + id);
+        if (el) el.className = el.className + ' active';
+    }
+
+    function getTotalStars() {
+        var total = 0;
+        for (var i = 0; i < LEVELS.length; i++) {
+            total += gameState.levels[LEVELS[i].id].stars;
+        }
+        return total;
+    }
+
+    function repeatStr(str, n) {
+        var result = '';
+        for (var i = 0; i < n; i++) result += str;
+        return result;
+    }
+
+    function shuffle(arr) {
+        var a = arr.slice(0);
+        for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        return a;
+    }
+
+    function arrContains(arr, val) {
+        for (var i = 0; i < arr.length; i++) {
+            if (arr[i] === val) return true;
+        }
+        return false;
+    }
+
+    function renderMap() {
+        var container = document.getElementById('map-path');
+        container.innerHTML = '';
+        var maxStars = LEVELS.length * 3;
+        var total = getTotalStars();
+        document.getElementById('total-stars-badge').textContent = '\u2B50 ' + total + ' / ' + maxStars;
+
+        for (var i = 0; i < LEVELS.length; i++) {
+            var level = LEVELS[i];
+            var ls = gameState.levels[level.id];
+            var isCompleted = ls.stars > 0;
+            var isUnlocked = ls.unlocked;
+            var isCurrent = isUnlocked && !isCompleted;
+
+            if (i > 0) {
+                var conn = document.createElement('div');
+                var connClass = 'map-connector';
+                if (gameState.levels[LEVELS[i-1].id].stars > 0) connClass += ' done';
+                conn.className = connClass;
+                container.appendChild(conn);
+            }
+
+            var node = document.createElement('div');
+            var nodeClass = 'map-node';
+            if (level.isFinal) nodeClass += ' final-node';
+            if (!isUnlocked) nodeClass += ' locked';
+            else if (isCompleted) nodeClass += ' completed';
+            else if (isCurrent) nodeClass += ' current';
+            node.className = nodeClass;
+
+            var starsHtml;
+            if (isCompleted) {
+                starsHtml = repeatStr('\u2B50', ls.stars) + repeatStr('\u2606', 3 - ls.stars);
+            } else if (isUnlocked) {
+                starsHtml = '\u2606\u2606\u2606';
+            } else {
+                starsHtml = '\uD83D\uDD12';
+            }
+
+            node.innerHTML =
+                '<div class="node-icon">' + level.icon + '</div>' +
+                '<div class="node-info">' +
+                    '<div class="node-title">' + level.title + '</div>' +
+                    '<div class="node-desc">' + level.desc + '</div>' +
+                '</div>' +
+                '<div class="node-stars">' + starsHtml + '</div>';
+
+            if (isUnlocked) {
+                (function(lv) {
+                    node.addEventListener('click', function() {
+                        ensureAudio();
+                        sndClick();
+                        startLevel(lv);
+                    });
+                })(level);
+            }
+
+            container.appendChild(node);
+        }
+    }
+
+    function startLevel(level) {
+        currentLevel = level;
+        roundScore = 0;
+        roundIndex = 0;
+
+        document.getElementById('level-title').textContent = level.icon + ' ' + level.title;
+        showScreen('game');
+        sndLevelStart();
+        newRound();
+    }
+
+    function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function pickRandomItems(pool, count) {
+        var shuffled = shuffle(pool);
+        return shuffled.slice(0, count);
+    }
+
+    function generateChoices(correct, patternItems, poolName, choiceCount) {
+        var pool = POOLS[poolName];
+        var candidates = [];
+
+        for (var i = 0; i < patternItems.length; i++) {
+            if (patternItems[i] !== correct) {
+                candidates.push(patternItems[i]);
+            }
+        }
+
+        for (var j = 0; j < pool.length; j++) {
+            if (!arrContains(patternItems, pool[j])) {
+                candidates.push(pool[j]);
+            }
+        }
+
+        for (var k = 0; k < ALL_ITEMS.length; k++) {
+            if (!arrContains(candidates, ALL_ITEMS[k]) && ALL_ITEMS[k] !== correct) {
+                candidates.push(ALL_ITEMS[k]);
+            }
+        }
+
+        var distractors = shuffle(candidates).slice(0, choiceCount - 1);
+        var choices = [correct];
+        for (var m = 0; m < distractors.length; m++) {
+            choices.push(distractors[m]);
+        }
+        return shuffle(choices);
+    }
+
+    function newRound() {
+        answered = false;
+
+        var totalRounds = currentLevel.roundsPerLevel;
+        document.getElementById('round-info').textContent =
+            '\u0417\u0430\u0434\u0430\u043d\u0438\u0435 ' + (roundIndex + 1) + ' \u0438\u0437 ' + totalRounds;
+        document.getElementById('game-score').textContent =
+            '\u2B50 ' + roundScore + ' / ' + totalRounds;
+        document.getElementById('progress-bar').style.width =
+            (roundIndex / totalRounds * 100) + '%';
+        document.getElementById('message').textContent = '';
+        document.getElementById('message').className = 'message';
+
+        var nextBtn = document.getElementById('next-btn');
+        nextBtn.style.display = 'none';
+
+        var templateKey = pickRandom(currentLevel.templates);
+        var template = TEMPLATES[templateKey];
+        var rule = template.rule;
+        var itemCount = template.itemCount;
+        var poolName = pickRandom(currentLevel.pools);
+        var pool = POOLS[poolName];
+
+        var items = pickRandomItems(pool, itemCount);
+        currentPatternItems = items;
+
+        var displayCount = rule.length * 2;
+
+        var correct = items[rule[0]];
+        currentCorrect = correct;
+
+        var patternRow = document.getElementById('pattern-row');
+        patternRow.innerHTML = '';
+
+        for (var i = 0; i < displayCount; i++) {
+            var itemEl = document.createElement('div');
+            itemEl.className = 'pattern-item';
+            itemEl.textContent = items[rule[i % rule.length]];
+            patternRow.appendChild(itemEl);
+        }
+
+        var unknownEl = document.createElement('div');
+        unknownEl.className = 'pattern-item unknown';
+        unknownEl.id = 'unknown-item';
+        unknownEl.textContent = '?';
+        patternRow.appendChild(unknownEl);
+
+        var labelEl = document.getElementById('pattern-label');
+        labelEl.textContent = '\u041f\u043e\u0432\u0442\u043e\u0440\u044f\u044e\u0449\u0430\u044f\u0441\u044f \u0446\u0435\u043f\u043e\u0447\u043a\u0430 \u0438\u0437 ' + rule.length + ' \u044d\u043b\u0435\u043c\u0435\u043d\u0442\u043e\u0432';
+
+        var choices = generateChoices(correct, items, poolName, currentLevel.choiceCount);
+        var choicesEl = document.getElementById('choices');
+        choicesEl.innerHTML = '';
+
+        for (var ci = 0; ci < choices.length; ci++) {
+            var btn = document.createElement('button');
+            btn.className = 'choice-btn';
+            btn.textContent = choices[ci];
+            (function(choice, button) {
+                button.addEventListener('click', function() {
+                    if (answered) return;
+                    ensureAudio();
+                    onChoicePicked(choice, button);
+                });
+            })(choices[ci], btn);
+            choicesEl.appendChild(btn);
+        }
+    }
+
+    function onChoicePicked(choice, btn) {
+        answered = true;
+
+        var allBtns = document.getElementById('choices').querySelectorAll('.choice-btn');
+        for (var i = 0; i < allBtns.length; i++) {
+            allBtns[i].disabled = true;
+        }
+
+        var unknownEl = document.getElementById('unknown-item');
+        var msgEl = document.getElementById('message');
+        var nextBtn = document.getElementById('next-btn');
+
+        if (choice === currentCorrect) {
+            roundScore++;
+            sndCorrect();
+            btn.className = 'choice-btn correct';
+            unknownEl.textContent = currentCorrect;
+            unknownEl.className = 'pattern-item unknown correct';
+            msgEl.textContent = '\u041e\u0442\u043b\u0438\u0447\u043d\u043e! \uD83C\uDF89';
+            msgEl.className = 'message correct';
+            if (roundIndex + 1 >= currentLevel.roundsPerLevel) {
+                setTimeout(function() { finishLevel(); }, 900);
+            } else {
+                nextBtn.style.display = 'inline-block';
+            }
+        } else {
+            sndWrong();
+            btn.className = 'choice-btn wrong';
+            unknownEl.textContent = 'X';
+            unknownEl.className = 'pattern-item unknown wrong';
+            msgEl.textContent = '\u041d\u0435 \u0441\u043e\u0432\u0441\u0435\u043c... \u0421\u043c\u043e\u0442\u0440\u0438 \u0432\u043d\u0438\u043c\u0430\u0442\u0435\u043b\u044c\u043d\u0435\u0435!';
+            msgEl.className = 'message wrong';
+
+            var allBtns2 = document.getElementById('choices').querySelectorAll('.choice-btn');
+            for (var j = 0; j < allBtns2.length; j++) {
+                if (allBtns2[j].textContent === currentCorrect) {
+                    allBtns2[j].className = 'choice-btn correct';
+                }
+            }
+
+            if (roundIndex + 1 >= currentLevel.roundsPerLevel) {
+                setTimeout(function() { finishLevel(); }, 1200);
+            } else {
+                nextBtn.style.display = 'inline-block';
+            }
+        }
+
+        document.getElementById('game-score').textContent =
+            '\u2B50 ' + roundScore + ' / ' + currentLevel.roundsPerLevel;
+    }
+
+    document.getElementById('next-btn').addEventListener('click', function() {
+        ensureAudio();
+        sndClick();
+        roundIndex++;
+        newRound();
+    });
+
+    function finishLevel() {
+        var total = currentLevel.roundsPerLevel;
+        var stars;
+        if (roundScore >= total) {
+            stars = 3;
+        } else if (roundScore >= Math.ceil(total * 0.8)) {
+            stars = 2;
+        } else if (roundScore >= Math.ceil(total * 0.6)) {
+            stars = 1;
+        } else {
+            stars = 0;
+        }
+
+        var ls = gameState.levels[currentLevel.id];
+        if (stars > ls.stars) ls.stars = stars;
+
+        if (stars > 0) {
+            var nextIdx = -1;
+            for (var i = 0; i < LEVELS.length; i++) {
+                if (LEVELS[i].id === currentLevel.id) { nextIdx = i + 1; break; }
+            }
+            if (nextIdx >= 0 && nextIdx < LEVELS.length) {
+                gameState.levels[LEVELS[nextIdx].id].unlocked = true;
+            }
+        }
+
+        saveState();
+
+        var isVictory = true;
+        for (var j = 0; j < LEVELS.length; j++) {
+            if (gameState.levels[LEVELS[j].id].stars === 0) { isVictory = false; break; }
+        }
+
+        if (isVictory) {
+            showVictory();
+        } else {
+            showResult(stars, roundScore, total);
+        }
+    }
+
+    function showResult(stars, score, total) {
+        var icons = ['\uD83D\uDE22', '\uD83D\uDE10', '\uD83D\uDE42', '\uD83C\uDF89'];
+        var titles = [
+            '\u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439 \u0435\u0449\u0451!',
+            '\u041d\u0435\u043f\u043b\u043e\u0445\u043e!',
+            '\u041e\u0442\u043b\u0438\u0447\u043d\u043e!',
+            '\u041f\u0435\u0440\u0444\u0435\u043a\u0442!'
+        ];
+        var msgs = [
+            '\u041f\u043e\u0441\u043c\u043e\u0442\u0440\u0438 \u043d\u0430 \u0437\u0430\u043a\u043e\u043d\u043e\u043c\u0435\u0440\u043d\u043e\u0441\u0442\u044c \u0432\u043d\u0438\u043c\u0430\u0442\u0435\u043b\u044c\u043d\u0435\u0435!',
+            '\u0425\u043e\u0440\u043e\u0448\u043e \u043f\u043e\u0441\u0442\u0430\u0440\u0430\u043b\u0441\u044f!',
+            '\u041c\u043e\u043b\u043e\u0434\u0435\u0446, \u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0430\u0439!',
+            '\u0422\u044b \u043d\u0430\u0441\u0442\u043e\u044f\u0449\u0438\u0439 \u043c\u0430\u0441\u0442\u0435\u0440 \u0443\u0437\u043e\u0440\u043e\u0432!'
+        ];
+
+        document.getElementById('result-icon').textContent = icons[stars];
+        document.getElementById('result-title').textContent = titles[stars];
+        document.getElementById('result-stars').textContent =
+            repeatStr('\u2B50', stars) + repeatStr('\u2606', 3 - stars);
+        document.getElementById('result-score').textContent =
+            '\u0423\u0433\u0430\u0434\u0430\u043d\u043e: ' + score + ' \u0438\u0437 ' + total;
+        document.getElementById('result-msg').textContent = msgs[stars];
+
+        showScreen('result');
+
+        if (stars >= 2) {
+            sndStar();
+            setTimeout(function() { spawnConfetti(); }, 300);
+        } else if (stars === 1) {
+            sndStar();
+        }
+    }
+
+    function showVictory() {
+        var total = getTotalStars();
+        var maxStars = LEVELS.length * 3;
+        document.getElementById('victory-stars').textContent =
+            '\u2B50 ' + total + ' / ' + maxStars;
+        document.getElementById('victory-score').textContent =
+            '\u041f\u043e\u0437\u0434\u0440\u0430\u0432\u043b\u044f\u0435\u043c!';
+        showScreen('victory');
+        sndVictory();
+        setTimeout(function() { spawnConfetti(); }, 300);
+    }
+
+    document.getElementById('back-btn').addEventListener('click', function() {
+        ensureAudio();
+        sndClick();
+        renderMap();
+        showScreen('map');
+    });
+
+    document.getElementById('result-map-btn').addEventListener('click', function() {
+        ensureAudio();
+        sndClick();
+        renderMap();
+        showScreen('map');
+    });
+
+    document.getElementById('result-retry-btn').addEventListener('click', function() {
+        ensureAudio();
+        sndClick();
+        startLevel(currentLevel);
+    });
+
+    document.getElementById('victory-map-btn').addEventListener('click', function() {
+        ensureAudio();
+        sndClick();
+        renderMap();
+        showScreen('map');
+    });
+
+    function spawnConfetti() {
+        var container = document.getElementById('confetti-container');
+        container.innerHTML = '';
+        var colors = ['#6c5ce7','#fd79a8','#fdcb6e','#00b894','#74b9ff','#e17055','#a29bfe','#55efc4'];
+        for (var i = 0; i < 60; i++) {
+            (function(index) {
+                setTimeout(function() {
+                    var c = document.createElement('div');
+                    c.className = 'confetti';
+                    c.style.left = Math.random() * 100 + '%';
+                    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    c.style.width = (6 + Math.random() * 8) + 'px';
+                    c.style.height = (6 + Math.random() * 8) + 'px';
+                    c.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    var dur = 1.5 + Math.random() * 2;
+                    c.style.webkitAnimationDuration = dur + 's';
+                    c.style.animationDuration = dur + 's';
+                    container.appendChild(c);
+                    setTimeout(function() {
+                        if (c.parentNode) c.parentNode.removeChild(c);
+                    }, dur * 1000 + 100);
+                }, index * 40);
+            })(i);
+        }
+    }
+
+    document.getElementById('screen-map').addEventListener('click', function() {
+        ensureAudio();
+    }, false);
+
+    renderMap();
+    showScreen('map');
+
+})();
+</script>
+</body>
+</html>
