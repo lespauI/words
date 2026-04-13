@@ -3,1092 +3,732 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Программируй путь!</title>
+<title>&#x041F;&#x0440;&#x043E;&#x0433;&#x0440;&#x0430;&#x043C;&#x043C;&#x0438;&#x0440;&#x0443;&#x0439; &#x043F;&#x0443;&#x0442;&#x044C;!</title>
 <link rel="stylesheet" href="shared/styles.css">
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  -webkit-box-sizing: border-box;
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
-}
-html, body {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
-body {
-  background: -webkit-linear-gradient(315deg, #74b9ff 0%, #a29bfe 50%, #fd79a8 100%);
-  background: linear-gradient(135deg, #74b9ff 0%, #a29bfe 50%, #fd79a8 100%);
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: flex;
-  -webkit-box-orient: vertical;
-  -webkit-flex-direction: column;
-  flex-direction: column;
-  -webkit-box-align: center;
-  -webkit-align-items: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -webkit-justify-content: center;
-  justify-content: center;
-}
-.screen {
-  display: none;
-  width: 100%;
-  height: 100%;
-  -webkit-box-orient: vertical;
-  -webkit-flex-direction: column;
-  flex-direction: column;
-  -webkit-box-align: center;
-  -webkit-align-items: center;
-  align-items: center;
-}
-.screen.active {
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: flex;
-}
-.card {
-  background: rgba(255,255,255,0.95);
-  border-radius: 32px;
-  -webkit-box-shadow: 0 16px 48px rgba(0,0,0,0.2);
-  box-shadow: 0 16px 48px rgba(0,0,0,0.2);
-  padding: 24px;
-  max-width: 500px;
-  width: 92%;
-}
-.title {
-  font-size: 28px;
-  font-weight: bold;
-  text-align: center;
-  color: #2d3436;
-  margin-bottom: 8px;
-}
-.subtitle {
-  font-size: 16px;
-  text-align: center;
-  color: #636e72;
-  margin-bottom: 16px;
-}
-.mascot {
-  font-size: 48px;
-  text-align: center;
-  margin-bottom: 8px;
-}
-/* Level select */
-.levels-grid {
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: flex;
-  -webkit-flex-wrap: wrap;
-  flex-wrap: wrap;
-  -webkit-box-pack: center;
-  -webkit-justify-content: center;
-  justify-content: center;
-  gap: 12px;
-}
-.level-node {
-  width: 72px;
-  height: 88px;
-  background: #dfe6e9;
-  border-radius: 18px;
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: flex;
-  -webkit-box-orient: vertical;
-  -webkit-flex-direction: column;
-  flex-direction: column;
-  -webkit-box-align: center;
-  -webkit-align-items: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -webkit-justify-content: center;
-  justify-content: center;
-  cursor: pointer;
-  -webkit-transition: -webkit-transform 0.15s;
-  transition: transform 0.15s;
-  border: none;
-  font-family: inherit;
-  position: relative;
-}
-.level-node.unlocked {
-  background: #fff;
-  -webkit-box-shadow: 0 4px 0 #b2bec3;
-  box-shadow: 0 4px 0 #b2bec3;
-}
-.level-node.unlocked:active {
-  -webkit-transform: translateY(2px);
-  transform: translateY(2px);
-  -webkit-box-shadow: 0 2px 0 #b2bec3;
-  box-shadow: 0 2px 0 #b2bec3;
-}
-.level-node.locked {
-  opacity: 0.5;
-  cursor: default;
-}
-.level-icon {
-  font-size: 28px;
-}
-.level-num {
-  font-size: 13px;
-  font-weight: bold;
-  color: #636e72;
-}
-.level-stars {
-  font-size: 11px;
-  color: #fdcb6e;
-  height: 14px;
-}
-/* Sound toggle */
-.sound-btn {
-  position: fixed;
-  top: 12px;
-  right: 12px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.85);
-  border: none;
-  font-size: 22px;
-  cursor: pointer;
-  z-index: 100;
-  -webkit-box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-}
-.home-btn {
-  position: fixed;
-  top: 12px;
-  left: 12px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.85);
-  border: none;
-  font-size: 22px;
-  cursor: pointer;
-  z-index: 100;
-  -webkit-box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-  text-decoration: none;
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: flex;
-  -webkit-box-align: center;
-  -webkit-align-items: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -webkit-justify-content: center;
-  justify-content: center;
-}
-/* Game screen */
-#game-screen {
-  padding: 8px 0;
+body { overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+
+#screen-game .card {
+  padding: 10px 10px 14px;
+  max-height: 96vh;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
+
 .game-header {
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: flex;
-  -webkit-box-align: center;
-  -webkit-align-items: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -webkit-justify-content: center;
-  justify-content: center;
-  gap: 12px;
+  display: -webkit-box; display: -webkit-flex; display: flex;
+  -webkit-box-align: center; -webkit-align-items: center; align-items: center;
   margin-bottom: 6px;
-  padding: 0 16px;
+  gap: 6px;
 }
-.game-title {
-  font-size: 20px;
-  font-weight: bold;
-  color: #fff;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.2);
-}
-.back-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.3);
-  border: none;
-  font-size: 20px;
-  cursor: pointer;
-  color: #fff;
-}
-/* Grid */
-.grid-container {
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: flex;
-  -webkit-box-pack: center;
-  -webkit-justify-content: center;
-  justify-content: center;
-  margin-bottom: 8px;
-}
-.grid {
-  display: inline-block;
-  background: rgba(108, 92, 231, 0.3);
-  border-radius: 16px;
-  padding: 6px;
-  position: relative;
-}
-.grid-row {
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: flex;
-}
+.game-header .icon-btn { -webkit-flex-shrink: 0; flex-shrink: 0; background: #f0ebff; color: #6c5ce7; }
+.game-header-title { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; font-weight: 700; font-size: 13px; color: #6c5ce7; text-align: center; }
+.collect-badge { -webkit-flex-shrink: 0; flex-shrink: 0; background: #ffeaa7; color: #d35400; font-weight: 700; font-size: 14px; padding: 6px 10px; border-radius: 12px; min-width: 54px; text-align: center; }
+
+.grid-container { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; margin-bottom: 6px; }
+.grid { display: inline-block; background: rgba(108,92,231,0.25); border-radius: 12px; padding: 4px; position: relative; }
+.grid-row { display: -webkit-box; display: -webkit-flex; display: flex; }
 .grid-cell {
-  width: 48px;
-  height: 48px;
-  border-radius: 10px;
-  margin: 2px;
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: flex;
-  -webkit-box-align: center;
-  -webkit-align-items: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -webkit-justify-content: center;
-  justify-content: center;
-  font-size: 24px;
-  position: relative;
+  border-radius: 6px; margin: 2px;
+  display: -webkit-box; display: -webkit-flex; display: flex;
+  -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+  -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center;
+  position: relative; overflow: visible;
 }
-.cell-wall {
-  background: #6c5ce7;
-  -webkit-box-shadow: inset 0 -3px 0 rgba(0,0,0,0.2);
-  box-shadow: inset 0 -3px 0 rgba(0,0,0,0.2);
-}
-.cell-path {
-  background: #e8e0ff;
-}
-.cell-start {
-  background: #dfe6e9;
-}
-.cell-finish {
-  background: #ffeaa7;
-}
+.cell-wall   { background: #6c5ce7; -webkit-box-shadow: inset 0 -2px 0 rgba(0,0,0,0.25); box-shadow: inset 0 -2px 0 rgba(0,0,0,0.25); }
+.cell-path   { background: #e8e0ff; }
+.cell-start  { background: #dfe6e9; }
+.cell-finish { background: #ffeaa7; }
+
 .character {
-  position: absolute;
-  font-size: 28px;
-  z-index: 10;
-  -webkit-transition: left 0.4s ease, top 0.4s ease;
-  transition: left 0.4s ease, top 0.4s ease;
+  position: absolute; z-index: 10; text-align: center; line-height: 1; pointer-events: none;
+  -webkit-transition: left 0.32s ease, top 0.32s ease; transition: left 0.32s ease, top 0.32s ease;
 }
-/* Program area */
-.program-card {
-  background: rgba(255,255,255,0.95);
-  border-radius: 20px;
-  padding: 12px;
-  margin: 0 8px 8px 8px;
-  -webkit-box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-}
-.program-label {
-  font-size: 13px;
-  font-weight: bold;
-  color: #636e72;
-  margin-bottom: 6px;
-  text-align: center;
-}
+.collectible { position: absolute; z-index: 5; pointer-events: none; line-height: 1; text-align: center; }
+
+.program-card { background: rgba(255,255,255,0.92); border-radius: 14px; padding: 8px 8px 10px; -webkit-box-shadow: 0 4px 14px rgba(0,0,0,0.12); box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
+.program-label { font-size: 12px; font-weight: bold; color: #636e72; margin-bottom: 4px; text-align: center; }
 .program-slots {
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: flex;
-  -webkit-flex-wrap: wrap;
-  flex-wrap: wrap;
-  -webkit-box-pack: center;
-  -webkit-justify-content: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 40px;
-  margin-bottom: 10px;
+  display: -webkit-box; display: -webkit-flex; display: flex;
+  -webkit-flex-wrap: wrap; flex-wrap: wrap;
+  -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center;
+  gap: 3px; min-height: 34px; margin-bottom: 7px;
 }
 .program-slot {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  background: #f0f0f0;
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: flex;
-  -webkit-box-align: center;
-  -webkit-align-items: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -webkit-justify-content: center;
-  justify-content: center;
-  font-size: 20px;
-  border: 2px dashed #ccc;
+  width: 30px; height: 30px; border-radius: 7px; background: #f0f0f0;
+  display: -webkit-box; display: -webkit-flex; display: flex;
+  -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+  -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center;
+  font-size: 16px; border: 2px dashed #ccc;
 }
-.program-slot.filled {
-  background: #fff;
-  border: 2px solid #a29bfe;
-}
-.program-slot.active {
-  background: #fdcb6e;
-  border-color: #e17055;
-  -webkit-transform: scale(1.15);
-  transform: scale(1.15);
-}
-/* Arrow buttons */
+.program-slot.filled { background: #fff; border: 2px solid #a29bfe; }
+.program-slot.active { background: #fdcb6e; border-color: #e17055; -webkit-transform: scale(1.18); transform: scale(1.18); }
+
 .arrow-buttons {
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: flex;
-  -webkit-box-pack: center;
-  -webkit-justify-content: center;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 10px;
+  display: -webkit-box; display: -webkit-flex; display: flex;
+  -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center;
+  gap: 6px; margin-bottom: 7px;
 }
 .arrow-btn {
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-  border: none;
-  font-size: 28px;
-  cursor: pointer;
-  -webkit-box-shadow: 0 4px 0 #b2bec3;
-  box-shadow: 0 4px 0 #b2bec3;
-  background: #fff;
-  -webkit-transition: -webkit-transform 0.1s;
-  transition: transform 0.1s;
+  width: 58px; height: 58px; border-radius: 14px; border: none; font-size: 26px; cursor: pointer;
+  background: #fff; -webkit-box-shadow: 0 4px 0 #b2bec3; box-shadow: 0 4px 0 #b2bec3;
+  -webkit-transition: -webkit-transform 0.1s; transition: transform 0.1s;
+  -webkit-tap-highlight-color: transparent; font-family: inherit;
 }
-.arrow-btn:active {
-  -webkit-transform: translateY(3px);
-  transform: translateY(3px);
-  -webkit-box-shadow: 0 1px 0 #b2bec3;
-  box-shadow: 0 1px 0 #b2bec3;
-}
-.arrow-btn.disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-/* Control buttons */
+.arrow-btn:active { -webkit-transform: translateY(3px); transform: translateY(3px); -webkit-box-shadow: 0 1px 0 #b2bec3; box-shadow: 0 1px 0 #b2bec3; }
+.arrow-btn.disabled { opacity: 0.35; pointer-events: none; }
+
 .control-buttons {
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: flex;
-  -webkit-box-pack: center;
-  -webkit-justify-content: center;
-  justify-content: center;
-  gap: 10px;
+  display: -webkit-box; display: -webkit-flex; display: flex;
+  -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; gap: 8px;
 }
 .ctrl-btn {
-  height: 48px;
-  border-radius: 14px;
-  border: none;
-  font-size: 18px;
-  cursor: pointer;
-  padding: 0 20px;
-  font-weight: bold;
-  -webkit-transition: -webkit-transform 0.1s;
-  transition: transform 0.1s;
-  font-family: inherit;
+  height: 44px; border-radius: 12px; border: none; font-size: 16px; cursor: pointer;
+  padding: 0 16px; font-weight: bold; font-family: inherit;
+  -webkit-transition: -webkit-transform 0.1s; transition: transform 0.1s;
+  -webkit-tap-highlight-color: transparent;
 }
-.ctrl-btn:active {
-  -webkit-transform: translateY(2px);
-  transform: translateY(2px);
-}
-.btn-run {
-  background: #00b894;
-  color: #fff;
-  -webkit-box-shadow: 0 4px 0 #00a381;
-  box-shadow: 0 4px 0 #00a381;
-  min-width: 100px;
-}
-.btn-run:active {
-  -webkit-box-shadow: 0 2px 0 #00a381;
-  box-shadow: 0 2px 0 #00a381;
-}
-.btn-clear {
-  background: #ff7675;
-  color: #fff;
-  -webkit-box-shadow: 0 4px 0 #d63031;
-  box-shadow: 0 4px 0 #d63031;
-}
-.btn-clear:active {
-  -webkit-box-shadow: 0 2px 0 #d63031;
-  box-shadow: 0 2px 0 #d63031;
-}
-.btn-undo {
-  background: #fdcb6e;
-  color: #2d3436;
-  -webkit-box-shadow: 0 4px 0 #e0b050;
-  box-shadow: 0 4px 0 #e0b050;
-}
-.btn-undo:active {
-  -webkit-box-shadow: 0 2px 0 #e0b050;
-  box-shadow: 0 2px 0 #e0b050;
-}
-.ctrl-btn.disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-/* Message overlay */
-.msg-overlay {
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0,0,0,0.5);
-  display: none;
-  -webkit-box-align: center;
-  -webkit-align-items: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -webkit-justify-content: center;
-  justify-content: center;
-  z-index: 200;
-}
-.msg-overlay.visible {
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: flex;
-}
-.msg-box {
-  background: #fff;
-  border-radius: 28px;
-  padding: 28px;
-  text-align: center;
-  max-width: 340px;
-  width: 85%;
-  -webkit-box-shadow: 0 16px 48px rgba(0,0,0,0.3);
-  box-shadow: 0 16px 48px rgba(0,0,0,0.3);
-}
-.msg-emoji {
-  font-size: 56px;
-  margin-bottom: 12px;
-}
-.msg-text {
-  font-size: 22px;
-  font-weight: bold;
-  color: #2d3436;
-  margin-bottom: 8px;
-}
-.msg-sub {
-  font-size: 15px;
-  color: #636e72;
-  margin-bottom: 16px;
-}
-.msg-stars {
-  font-size: 36px;
-  margin-bottom: 16px;
-}
-.msg-buttons {
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: flex;
-  -webkit-box-pack: center;
-  -webkit-justify-content: center;
-  justify-content: center;
-  gap: 10px;
-}
-.msg-btn {
-  height: 48px;
-  padding: 0 24px;
-  border-radius: 14px;
-  border: none;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-  font-family: inherit;
-}
-.msg-btn-primary {
-  background: #00b894;
-  color: #fff;
-  -webkit-box-shadow: 0 4px 0 #00a381;
-  box-shadow: 0 4px 0 #00a381;
-}
-.msg-btn-secondary {
-  background: #dfe6e9;
-  color: #2d3436;
-  -webkit-box-shadow: 0 4px 0 #b2bec3;
-  box-shadow: 0 4px 0 #b2bec3;
-}
-/* Confetti */
-.confetti-container {
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  pointer-events: none;
-  z-index: 300;
-  overflow: hidden;
-}
-.confetti-piece {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  top: -20px;
-  -webkit-animation: confettiFall 2.5s ease-out forwards;
-  animation: confettiFall 2.5s ease-out forwards;
-}
-@-webkit-keyframes confettiFall {
-  0% { -webkit-transform: translateY(0) rotate(0deg); opacity: 1; }
-  100% { -webkit-transform: translateY(100vh) rotate(720deg); opacity: 0; }
-}
-@keyframes confettiFall {
-  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
-}
-@-webkit-keyframes shake {
-  0%, 100% { -webkit-transform: translateX(0); }
-  20% { -webkit-transform: translateX(-8px); }
-  40% { -webkit-transform: translateX(8px); }
-  60% { -webkit-transform: translateX(-6px); }
-  80% { -webkit-transform: translateX(6px); }
-}
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-8px); }
-  40% { transform: translateX(8px); }
-  60% { transform: translateX(-6px); }
-  80% { transform: translateX(6px); }
-}
-.shake {
-  -webkit-animation: shake 0.5s ease;
-  animation: shake 0.5s ease;
-}
-@-webkit-keyframes bounce {
-  0%, 100% { -webkit-transform: scale(1); }
-  50% { -webkit-transform: scale(1.3); }
-}
-@keyframes bounce {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.3); }
-}
-.bounce {
-  -webkit-animation: bounce 0.5s ease 3;
-  animation: bounce 0.5s ease 3;
-}
-@-webkit-keyframes popIn {
-  0% { -webkit-transform: scale(0); }
-  70% { -webkit-transform: scale(1.1); }
-  100% { -webkit-transform: scale(1); }
-}
-@keyframes popIn {
-  0% { transform: scale(0); }
-  70% { transform: scale(1.1); }
-  100% { transform: scale(1); }
-}
-.pop-in {
-  -webkit-animation: popIn 0.4s ease forwards;
-  animation: popIn 0.4s ease forwards;
-}
+.ctrl-btn:active { -webkit-transform: translateY(2px); transform: translateY(2px); }
+.btn-run   { background: #00b894; color: #fff; -webkit-box-shadow: 0 4px 0 #00a381; box-shadow: 0 4px 0 #00a381; min-width: 88px; }
+.btn-run:active   { -webkit-box-shadow: 0 2px 0 #00a381; box-shadow: 0 2px 0 #00a381; }
+.btn-clear { background: #ff7675; color: #fff; -webkit-box-shadow: 0 4px 0 #d63031; box-shadow: 0 4px 0 #d63031; }
+.btn-clear:active { -webkit-box-shadow: 0 2px 0 #d63031; box-shadow: 0 2px 0 #d63031; }
+.btn-undo  { background: #fdcb6e; color: #2d3436; -webkit-box-shadow: 0 4px 0 #e0b050; box-shadow: 0 4px 0 #e0b050; }
+.btn-undo:active  { -webkit-box-shadow: 0 2px 0 #e0b050; box-shadow: 0 2px 0 #e0b050; }
+.ctrl-btn.disabled { opacity: 0.35; pointer-events: none; }
+
+@-webkit-keyframes shake { 0%,100%{-webkit-transform:translateX(0)} 25%{-webkit-transform:translateX(-7px)} 75%{-webkit-transform:translateX(7px)} }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
+.shake { -webkit-animation: shake 0.4s ease; animation: shake 0.4s ease; }
+
+@-webkit-keyframes bounce2 { 0%,100%{-webkit-transform:scale(1)} 50%{-webkit-transform:scale(1.35)} }
+@keyframes bounce2 { 0%,100%{transform:scale(1)} 50%{transform:scale(1.35)} }
+.bounce2 { -webkit-animation: bounce2 0.35s ease 2; animation: bounce2 0.35s ease 2; }
+
+@-webkit-keyframes pop-in { 0%{-webkit-transform:scale(0);opacity:0} 70%{-webkit-transform:scale(1.2);opacity:1} 100%{-webkit-transform:scale(1);opacity:1} }
+@keyframes pop-in { 0%{transform:scale(0);opacity:0} 70%{transform:scale(1.2);opacity:1} 100%{transform:scale(1);opacity:1} }
+.pop-in { -webkit-animation: pop-in 0.3s ease forwards; animation: pop-in 0.3s ease forwards; }
+
+@-webkit-keyframes pop-out { 0%{-webkit-transform:scale(1);opacity:1} 100%{-webkit-transform:scale(0);opacity:0} }
+@keyframes pop-out { 0%{transform:scale(1);opacity:1} 100%{transform:scale(0);opacity:0} }
+.pop-out { -webkit-animation: pop-out 0.22s ease forwards; animation: pop-out 0.22s ease forwards; }
+
+.sound-toggle { top: 10px; right: 10px; }
 </style>
 </head>
 <body>
 
-<a href="index.html" class="home-btn">🏠</a>
-<button class="sound-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
+<button class="icon-btn sound-toggle" id="sound-toggle">&#x1F50A;</button>
 
-<!-- Level Select Screen -->
-<div class="screen active" id="select-screen">
-  <div class="card" style="margin-top:40px; overflow-y:auto; max-height:85vh;">
-    <div class="mascot">🐾</div>
-    <div class="title">Программируй путь!</div>
-    <div class="subtitle">Составь программу и проведи героя к цели!</div>
-    <div class="levels-grid" id="levelsGrid"></div>
-  </div>
-</div>
-
-<!-- Game Screen -->
-<div class="screen" id="game-screen">
-  <div class="game-header">
-    <button class="back-btn" onclick="showSelect()">&#8592;</button>
-    <div class="game-title" id="gameTitle"></div>
-  </div>
-  <div class="grid-container">
-    <div class="grid" id="gridEl"></div>
-  </div>
-  <div class="program-card">
-    <div class="program-label" id="programLabel"></div>
-    <div class="program-slots" id="programSlots"></div>
-    <div class="arrow-buttons" id="arrowButtons">
-      <button class="arrow-btn" onclick="addCommand('left')">&#11013;</button>
-      <button class="arrow-btn" onclick="addCommand('up')">&#11014;</button>
-      <button class="arrow-btn" onclick="addCommand('down')">&#11015;</button>
-      <button class="arrow-btn" onclick="addCommand('right')">&#10145;</button>
-    </div>
-    <div class="control-buttons">
-      <button class="ctrl-btn btn-undo" id="btnUndo" onclick="undoCommand()">&#8617; </button>
-      <button class="ctrl-btn btn-run" id="btnRun" onclick="runProgram()">&#9654; &#1047;&#1072;&#1087;&#1091;&#1089;&#1082;</button>
-      <button class="ctrl-btn btn-clear" id="btnClear" onclick="clearProgram()">&#128465;</button>
+<!-- Map screen -->
+<div class="screen active" id="screen-map">
+  <div class="card">
+    <div class="mascot">&#x1F43E;</div>
+    <h1>&#x1F4BB; &#x041F;&#x0440;&#x043E;&#x0433;&#x0440;&#x0430;&#x043C;&#x043C;&#x0438;&#x0440;&#x0443;&#x0439; &#x043F;&#x0443;&#x0442;&#x044C;!</h1>
+    <div class="subtitle">&#x0421;&#x043E;&#x0441;&#x0442;&#x0430;&#x0432;&#x044C; &#x043F;&#x0440;&#x043E;&#x0433;&#x0440;&#x0430;&#x043C;&#x043C;&#x0443; &#x0438; &#x043F;&#x0440;&#x043E;&#x0432;&#x0435;&#x0434;&#x0438; &#x0433;&#x0435;&#x0440;&#x043E;&#x044F; &#x043A; &#x0446;&#x0435;&#x043B;&#x0438;!</div>
+    <div class="total-stars-badge" id="total-stars-badge"></div>
+    <div class="map-path" id="map-path"></div>
+    <div style="margin-top:14px;">
+      <a href="index.html" style="color:#b0a0c0;font-size:14px;text-decoration:none;">&#x1F3E0; &#x041D;&#x0430; &#x0433;&#x043B;&#x0430;&#x0432;&#x043D;&#x0443;&#x044E;</a>
     </div>
   </div>
 </div>
 
-<!-- Message Overlay -->
-<div class="msg-overlay" id="msgOverlay">
-  <div class="msg-box">
-    <div class="msg-emoji" id="msgEmoji"></div>
-    <div class="msg-text" id="msgText"></div>
-    <div class="msg-sub" id="msgSub"></div>
-    <div class="msg-stars" id="msgStars"></div>
-    <div class="msg-buttons" id="msgButtons"></div>
+<!-- Game screen -->
+<div class="screen" id="screen-game">
+  <div class="card">
+    <div class="game-header">
+      <button class="icon-btn" id="back-btn">&#8592;</button>
+      <div class="game-header-title" id="level-title"></div>
+      <div class="collect-badge" id="collect-display"></div>
+    </div>
+    <div class="grid-container">
+      <div class="grid" id="gridEl"></div>
+    </div>
+    <div class="program-card">
+      <div class="program-label" id="program-label"></div>
+      <div class="program-slots" id="program-slots"></div>
+      <div class="arrow-buttons" id="arrow-buttons">
+        <button class="arrow-btn" id="btn-left">&#11013;</button>
+        <button class="arrow-btn" id="btn-up">&#11014;</button>
+        <button class="arrow-btn" id="btn-down">&#11015;</button>
+        <button class="arrow-btn" id="btn-right">&#10145;</button>
+      </div>
+      <div class="control-buttons">
+        <button class="ctrl-btn btn-undo" id="btn-undo">&#8617;</button>
+        <button class="ctrl-btn btn-run" id="btn-run">&#9654; &#x0417;&#x0430;&#x043F;&#x0443;&#x0441;&#x043A;</button>
+        <button class="ctrl-btn btn-clear" id="btn-clear">&#x1F5D1;</button>
+      </div>
+    </div>
   </div>
 </div>
 
-<div class="confetti-container" id="confettiContainer"></div>
+<!-- Result screen -->
+<div class="screen" id="screen-result">
+  <div class="card">
+    <div class="result-icon" id="result-icon"></div>
+    <h2 id="result-title"></h2>
+    <div class="result-stars" id="result-stars"></div>
+    <div class="result-score" id="result-score"></div>
+    <div class="result-msg" id="result-msg"></div>
+    <div class="result-actions">
+      <button class="btn-big btn-secondary" id="result-map-btn">&#x1F5FA; &#x041A;&#x0430;&#x0440;&#x0442;&#x0430;</button>
+      <button class="btn-big btn-success" id="result-retry-btn">&#x1F504; &#x0415;&#x0449;&#x0451; &#x0440;&#x0430;&#x0437;</button>
+      <button class="btn-big btn-primary" id="result-next-btn" style="display:none;">&#x27A1; &#x0414;&#x0430;&#x043B;&#x044C;&#x0448;&#x0435;</button>
+    </div>
+  </div>
+</div>
+
+<!-- Victory screen -->
+<div class="screen" id="screen-victory">
+  <div class="card">
+    <div class="victory-trophy">&#x1F3C6;</div>
+    <h1>&#x0423;&#x0440;&#x0430;! &#x041F;&#x043E;&#x0431;&#x0435;&#x0434;&#x0430;!</h1>
+    <div class="result-msg" style="margin-top:12px;">&#x0422;&#x044B; &#x043F;&#x0440;&#x043E;&#x0448;&#x0451;&#x043B; &#x0432;&#x0441;&#x0435; &#x0443;&#x0440;&#x043E;&#x0432;&#x043D;&#x0438;!</div>
+    <div class="result-stars" id="victory-stars"></div>
+    <div class="result-score" id="victory-score"></div>
+    <button class="btn-big btn-primary" id="victory-map-btn" style="margin-top:16px;">&#x1F5FA; &#x041A; &#x043A;&#x0430;&#x0440;&#x0442;&#x0435;</button>
+  </div>
+</div>
+
+<div class="confetti-container" id="confetti-container"></div>
 
 <script src="shared/audio.js"></script>
 <script src="shared/engine.js"></script>
 <script>
+(function() {
+
+  /* ------------------------------------------------------------------
+     Level configs
+  ------------------------------------------------------------------ */
   var LEVELS = [
-    {
-      name: "\u041C\u0430\u0448\u0438\u043D\u043A\u0430 \u0435\u0434\u0435\u0442 \u0434\u043E\u043C\u043E\u0439",
-      char: "\uD83D\uDE97",
-      finish: "\uD83C\uDFE0",
-      icon: "\uD83D\uDE97",
-      maxCmd: 5,
-      optimal: 3,
-      grid: [
-        "WWWWWW",
-        "WS..FW",
-        "WWWWWW"
-      ]
-    },
-    {
-      name: "\u041A\u043E\u0442\u0438\u043A \u0438\u0449\u0435\u0442 \u0440\u044B\u0431\u043A\u0443",
-      char: "\uD83D\uDC31",
-      finish: "\uD83D\uDC1F",
-      icon: "\uD83D\uDC31",
-      maxCmd: 6,
-      optimal: 4,
-      grid: [
-        "WWWWW",
-        "WS..W",
-        "WWW.W",
-        "WWWFW",
-        "WWWWW"
-      ]
-    },
-    {
-      name: "\u0420\u0430\u043A\u0435\u0442\u0430 \u043B\u0435\u0442\u0438\u0442 \u043A \u0437\u0432\u0435\u0437\u0434\u0435",
-      char: "\uD83D\uDE80",
-      finish: "\u2B50",
-      icon: "\uD83D\uDE80",
-      maxCmd: 7,
-      optimal: 5,
-      grid: [
-        "WWWWWW",
-        "WS.WWW",
-        "WW..WW",
-        "WWW.WW",
-        "WWWFWW",
-        "WWWWWW"
-      ]
-    },
-    {
-      name: "\u041F\u0451\u0441\u0438\u043A \u0438\u0449\u0435\u0442 \u043A\u043E\u0441\u0442\u043E\u0447\u043A\u0443",
-      char: "\uD83D\uDC36",
-      finish: "\uD83C\uDF56",
-      icon: "\uD83D\uDC36",
-      maxCmd: 9,
-      optimal: 7,
-      grid: [
-        "WWWWWW",
-        "WS..WW",
-        "WWW.WW",
-        "W...WW",
-        "WFWWWW",
-        "WWWWWW"
-      ]
-    },
-    {
-      name: "\u041A\u043E\u0440\u0430\u0431\u043B\u044C \u043F\u043B\u044B\u0432\u0451\u0442 \u043A \u043E\u0441\u0442\u0440\u043E\u0432\u0443",
-      char: "\uD83D\uDEA2",
-      finish: "\uD83C\uDF34",
-      icon: "\uD83D\uDEA2",
-      maxCmd: 11,
-      optimal: 9,
-      grid: [
-        "WWWWWW",
-        "WS...W",
-        "WWWW.W",
-        "W....W",
-        "WFWWWW",
-        "WWWWWW"
-      ]
-    },
-    {
-      name: "\u041B\u044F\u0433\u0443\u0448\u043A\u0430 \u043F\u0440\u044B\u0433\u0430\u0435\u0442 \u043A \u043A\u043B\u0435\u0432\u0435\u0440\u0443",
-      char: "\uD83D\uDC38",
-      finish: "\uD83C\uDF3F",
-      icon: "\uD83D\uDC38",
-      maxCmd: 14,
-      optimal: 12,
-      grid: [
-        "WWWWWWW",
-        "WS....W",
-        "WWWWW.W",
-        "W.....W",
-        "W.WWWWW",
-        "WFWWWWW",
-        "WWWWWWW"
-      ]
-    },
-    {
-      name: "\u0414\u0435\u0434 \u041C\u043E\u0440\u043E\u0437 \u043D\u0435\u0441\u0451\u0442 \u043F\u043E\u0434\u0430\u0440\u043A\u0438",
-      char: "\uD83C\uDF85",
-      finish: "\uD83C\uDF84",
-      icon: "\uD83C\uDF85",
-      maxCmd: 16,
-      optimal: 14,
-      grid: [
-        "WWWWWWW",
-        "WS....W",
-        "WWWWW.W",
-        "W.....W",
-        "W.WWWWW",
-        "W..WWWW",
-        "WWFWWWW",
-        "WWWWWWW"
-      ]
-    },
-    {
-      name: "\u041B\u0443\u043D\u0430 \u0434\u043E\u0431\u0438\u0440\u0430\u0435\u0442\u0441\u044F \u0434\u043E \u0421\u043E\u043B\u043D\u0446\u0430",
-      char: "\uD83C\uDF19",
-      finish: "\u2600",
-      icon: "\uD83C\uDF19",
-      maxCmd: 18,
-      optimal: 16,
-      grid: [
-        "WWWWWWWW",
-        "WS....WW",
-        "WWWWW.WW",
-        "WW....WW",
-        "WW.WWWWW",
-        "WW....WW",
-        "WWWWW.WW",
-        "WWWWWFWW",
-        "WWWWWWWW"
-      ]
-    }
+    { id:'cp1', title:'\u041c\u0430\u0448\u0438\u043d\u043a\u0430 \u0435\u0434\u0435\u0442 \u0434\u043e\u043c\u043e\u0439',
+      desc:'\u041b\u0451\u0433\u043a\u0438\u0439 \u00b7 5\u00d75',
+      icon:'\uD83D\uDE97', char:'\uD83D\uDE97', finish:'\uD83C\uDFE0',
+      diff:'easy', mazeRows:2, mazeCols:2, collectCount:1 },
+
+    { id:'cp2', title:'\u041a\u043e\u0442\u0438\u043a \u0438\u0449\u0451\u0442 \u0440\u044b\u0431\u043a\u0443',
+      desc:'\u041b\u0451\u0433\u043a\u0438\u0439 \u00b7 5\u00d77',
+      icon:'\uD83D\uDC31', char:'\uD83D\uDC31', finish:'\uD83D\uDC1F',
+      diff:'easy', mazeRows:2, mazeCols:3, collectCount:2 },
+
+    { id:'cp3', title:'\u0420\u0430\u043a\u0435\u0442\u0430 \u043b\u0435\u0442\u0438\u0442 \u043a \u0437\u0432\u0435\u0437\u0434\u0435',
+      desc:'\u041b\u0451\u0433\u043a\u0438\u0439 \u00b7 7\u00d75',
+      icon:'\uD83D\uDE80', char:'\uD83D\uDE80', finish:'\u2B50',
+      diff:'easy', mazeRows:3, mazeCols:2, collectCount:2 },
+
+    { id:'cp4', title:'\u041f\u0451\u0441\u0438\u043a \u0438\u0449\u0435\u0442 \u043a\u043e\u0441\u0442\u043e\u0447\u043a\u0443',
+      desc:'\u0421\u0440\u0435\u0434\u043d\u0438\u0439 \u00b7 7\u00d77',
+      icon:'\uD83D\uDC36', char:'\uD83D\uDC36', finish:'\uD83C\uDF56',
+      diff:'medium', mazeRows:3, mazeCols:3, collectCount:2 },
+
+    { id:'cp5', title:'\u041a\u043e\u0440\u0430\u0431\u043b\u044c \u043f\u043b\u044b\u0432\u0451\u0442 \u043a \u043e\u0441\u0442\u0440\u043e\u0432\u0443',
+      desc:'\u0421\u0440\u0435\u0434\u043d\u0438\u0439 \u00b7 7\u00d79',
+      icon:'\uD83D\uDEA2', char:'\uD83D\uDEA2', finish:'\uD83C\uDF34',
+      diff:'medium', mazeRows:3, mazeCols:4, collectCount:3 },
+
+    { id:'cp6', title:'\u041b\u044f\u0433\u0443\u0448\u043a\u0430 \u043f\u0440\u044b\u0433\u0430\u0435\u0442 \u043a \u043a\u043b\u0435\u0432\u0435\u0440\u0443',
+      desc:'\u0421\u0440\u0435\u0434\u043d\u0438\u0439 \u00b7 9\u00d77',
+      icon:'\uD83D\uDC38', char:'\uD83D\uDC38', finish:'\uD83C\uDF3F',
+      diff:'medium', mazeRows:4, mazeCols:3, collectCount:3 },
+
+    { id:'cp7', title:'\u0414\u0435\u0434 \u041c\u043e\u0440\u043e\u0437 \u043d\u0435\u0441\u0451\u0442 \u043f\u043e\u0434\u0430\u0440\u043a\u0438',
+      desc:'\u0421\u043b\u043e\u0436\u043d\u044b\u0439 \u00b7 9\u00d79',
+      icon:'\uD83C\uDF85', char:'\uD83C\uDF85', finish:'\uD83C\uDF84',
+      diff:'hard', mazeRows:4, mazeCols:4, collectCount:3 },
+
+    { id:'cp8', title:'\u041b\u0443\u043d\u0430 \u0434\u043e\u0431\u0438\u0440\u0430\u0435\u0442\u0441\u044f \u0434\u043e \u0421\u043e\u043b\u043d\u0446\u0430',
+      desc:'\u0421\u043b\u043e\u0436\u043d\u044b\u0439 \u00b7 9\u00d711',
+      icon:'\uD83C\uDF19', char:'\uD83C\uDF19', finish:'\u2600',
+      diff:'hard', mazeRows:4, mazeCols:5, collectCount:4, isFinal:true }
   ];
 
-  var state = {
-    unlocked: 1,
-    stars: {},
-    soundOn: true
-  };
+  var COLLECTIBLE_EMOJIS = ['\u2B50', '\uD83D\uDC8E', '\uD83C\uDF6D']; /* ⭐ 💎 🍭 */
+  var DIFF_BUFFER = { easy:4, medium:5, hard:6 };
 
-  var currentLevel = 0;
+  /* ------------------------------------------------------------------
+     Seeded LCG RNG
+  ------------------------------------------------------------------ */
+  function makeRng(seed) {
+    var s = (seed * 1664525 + 1013904223) & 0x7fffffff;
+    return function() {
+      s = (s * 1664525 + 1013904223) & 0x7fffffff;
+      return (s >>> 0) / 0x7fffffff;
+    };
+  }
+
+  function shuffleRng(arr, rng) {
+    var i, j, tmp;
+    var a = arr.slice(0);
+    for (i = a.length - 1; i > 0; i--) {
+      j = Math.floor(rng() * (i + 1));
+      tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  /* ------------------------------------------------------------------
+     Maze generation — DFS iterative, adapted from maze.html
+     Uses N/E/S/W wall flags per cell
+  ------------------------------------------------------------------ */
+  var MDIRS = [
+    { dr:-1, dc:0, from:'N', to:'S' },
+    { dr:0,  dc:1, from:'E', to:'W' },
+    { dr:1,  dc:0, from:'S', to:'N' },
+    { dr:0,  dc:-1, from:'W', to:'E' }
+  ];
+
+  function genCells(rows, cols, rng) {
+    var r, c;
+    var cells = [];
+    var visited = [];
+    for (r = 0; r < rows; r++) {
+      cells[r] = [];
+      visited[r] = [];
+      for (c = 0; c < cols; c++) {
+        cells[r][c] = { N:true, E:true, S:true, W:true };
+        visited[r][c] = false;
+      }
+    }
+    var stack = [{ r:0, c:0 }];
+    visited[0][0] = true;
+    var total = rows * cols;
+    var done = 1;
+    while (done < total) {
+      var cur = stack[stack.length - 1];
+      var dirs = shuffleRng(MDIRS, rng);
+      var moved = false;
+      for (var d = 0; d < dirs.length; d++) {
+        var nr = cur.r + dirs[d].dr;
+        var nc = cur.c + dirs[d].dc;
+        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !visited[nr][nc]) {
+          cells[cur.r][cur.c][dirs[d].from] = false;
+          cells[nr][nc][dirs[d].to] = false;
+          visited[nr][nc] = true;
+          done++;
+          stack.push({ r:nr, c:nc });
+          moved = true;
+          break;
+        }
+      }
+      if (!moved) stack.pop();
+    }
+    return cells;
+  }
+
+  /* ------------------------------------------------------------------
+     Convert cell maze → W/S/F/. character grid
+  ------------------------------------------------------------------ */
+  function cellsToGrid(cells, rows, cols) {
+    var r, c;
+    var gh = 2 * rows + 1;
+    var gw = 2 * cols + 1;
+    var grid = [];
+    for (r = 0; r < gh; r++) {
+      grid[r] = [];
+      for (c = 0; c < gw; c++) grid[r][c] = 'W';
+    }
+    for (r = 0; r < rows; r++) {
+      for (c = 0; c < cols; c++) {
+        grid[2*r+1][2*c+1] = '.';
+        if (!cells[r][c].S && r+1 < rows) grid[2*r+2][2*c+1] = '.';
+        if (!cells[r][c].E && c+1 < cols) grid[2*r+1][2*c+2] = '.';
+      }
+    }
+    grid[1][1] = 'S';
+    grid[2*rows-1][2*cols-1] = 'F';
+    return grid;
+  }
+
+  /* ------------------------------------------------------------------
+     BFS — returns array of {r,c} path from S to F (inclusive)
+  ------------------------------------------------------------------ */
+  function bfsSolve(grid) {
+    var gh = grid.length, gw = grid[0].length;
+    var r, c, i;
+    var vis = [];
+    for (r = 0; r < gh; r++) {
+      vis[r] = [];
+      for (c = 0; c < gw; c++) vis[r][c] = false;
+    }
+    vis[1][1] = true;
+    var queue = [[{ r:1, c:1 }]];
+    var dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+    while (queue.length > 0) {
+      var path = queue.shift();
+      var cur = path[path.length - 1];
+      if (grid[cur.r][cur.c] === 'F') return path;
+      for (i = 0; i < dirs.length; i++) {
+        var nr = cur.r + dirs[i][0];
+        var nc = cur.c + dirs[i][1];
+        if (nr >= 0 && nr < gh && nc >= 0 && nc < gw && !vis[nr][nc] && grid[nr][nc] !== 'W') {
+          vis[nr][nc] = true;
+          var np = path.slice();
+          np.push({ r:nr, c:nc });
+          queue.push(np);
+        }
+      }
+    }
+    return null;
+  }
+
+  /* ------------------------------------------------------------------
+     Place collectibles on solution path cells (not start/end)
+  ------------------------------------------------------------------ */
+  function placeCollectibles(path, count, rng) {
+    var i, result = [], eligible = [];
+    for (i = 1; i < path.length - 1; i++) eligible.push(i);
+    eligible = shuffleRng(eligible, rng);
+    var n = count < eligible.length ? count : eligible.length;
+    for (i = 0; i < n; i++) {
+      result.push({
+        row: path[eligible[i]].r,
+        col: path[eligible[i]].c,
+        emoji: COLLECTIBLE_EMOJIS[i % COLLECTIBLE_EMOJIS.length],
+        collected: false
+      });
+    }
+    return result;
+  }
+
+  /* ------------------------------------------------------------------
+     Build a full playable level from a config + index (index = seed)
+  ------------------------------------------------------------------ */
+  function buildLevel(cfg, idx) {
+    var rng = makeRng(idx * 7919 + 3141);
+    var cells = genCells(cfg.mazeRows, cfg.mazeCols, rng);
+    var grid  = cellsToGrid(cells, cfg.mazeRows, cfg.mazeCols);
+    var path  = bfsSolve(grid) || [];
+    var optimal = path.length > 0 ? path.length - 1 : 8;
+    var maxCmd  = optimal + (DIFF_BUFFER[cfg.diff] || 4);
+    return {
+      id:       cfg.id,
+      title:    cfg.title,
+      icon:     cfg.icon,
+      isFinal:  cfg.isFinal || false,
+      char:     cfg.char,
+      finish:   cfg.finish,
+      grid:     grid,
+      optimal:  optimal,
+      maxCmd:   maxCmd,
+      collectibles: placeCollectibles(path, cfg.collectCount, rng)
+    };
+  }
+
+  /* ------------------------------------------------------------------
+     Game sounds
+  ------------------------------------------------------------------ */
+  function sndStep()    { playTone(440, 0.07, 'sine', 0.1); }
+  function sndCollect() {
+    playTone(880, 0.07, 'sine', 0.18);
+    setTimeout(function() { playTone(1100, 0.1, 'sine', 0.15); }, 60);
+  }
+
+  /* ------------------------------------------------------------------
+     State
+  ------------------------------------------------------------------ */
+  var STORAGE_KEY = 'codepath_state2';
+  var gameState = loadState(STORAGE_KEY, LEVELS);
+  var currentLevel = null;
+  var currentLevelIdx = -1;
   var program = [];
   var running = false;
-  var charRow = 0;
-  var charCol = 0;
-  var startRow = 0;
-  var startCol = 0;
+  var charRow = 0, charCol = 0, startRow = 0, startCol = 0;
   var gridData = [];
-  var audioCtx = null;
+  var collectiblesData = [];
+  var curCellSize = 40;
 
-  function loadState() {
-    try {
-      var s = localStorage.getItem("codepath_state");
-      if (s) {
-        var parsed = JSON.parse(s);
-        if (parsed.unlocked) state.unlocked = parsed.unlocked;
-        if (parsed.stars) state.stars = parsed.stars;
-        if (parsed.soundOn !== undefined) state.soundOn = parsed.soundOn;
-      }
-    } catch(e) {}
-  }
+  /* ------------------------------------------------------------------
+     Sound toggle
+  ------------------------------------------------------------------ */
+  document.getElementById('sound-toggle').addEventListener('click', function() {
+    soundEnabled = !soundEnabled;
+    this.textContent = soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07';
+  });
 
-  function saveState() {
-    try {
-      localStorage.setItem("codepath_state", JSON.stringify(state));
-    } catch(e) {}
-  }
-
-  function getAudioCtx() {
-    if (!audioCtx) {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) audioCtx = new AC();
-    }
-    return audioCtx;
-  }
-
-  function playTone(freq, dur, type) {
-    if (!state.soundOn) return;
-    var ctx = getAudioCtx();
-    if (!ctx) return;
-    try {
-      var osc = ctx.createOscillator();
-      var gain = ctx.createGain();
-      osc.type = type || "sine";
-      osc.frequency.value = freq;
-      gain.gain.value = 0.15;
-      gain.gain.linearRampToValueAtTime(0, ctx.currentTime + (dur || 0.15));
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ctx.currentTime);
-      osc.stop(ctx.currentTime + (dur || 0.15));
-    } catch(e) {}
-  }
-
-  function playClick() { playTone(600, 0.08, "square"); }
-  function playStep() { playTone(440, 0.1, "sine"); }
-  function playFail() { playTone(200, 0.3, "sawtooth"); }
-  function playWin() {
-    playTone(523, 0.15, "sine");
-    setTimeout(function() { playTone(659, 0.15, "sine"); }, 150);
-    setTimeout(function() { playTone(784, 0.3, "sine"); }, 300);
-  }
-
-  window.toggleSound = function() {
-    state.soundOn = !state.soundOn;
-    document.getElementById("soundBtn").textContent = state.soundOn ? "\uD83D\uDD0A" : "\uD83D\uDD07";
-    saveState();
-  };
-
-  function renderLevels() {
-    var container = document.getElementById("levelsGrid");
-    container.innerHTML = "";
-    for (var i = 0; i < LEVELS.length; i++) {
-      var lv = LEVELS[i];
-      var unlocked = i < state.unlocked;
-      var node = document.createElement("button");
-      node.className = "level-node " + (unlocked ? "unlocked" : "locked");
-      var starsText = "";
-      var s = state.stars[i];
-      if (s) {
-        for (var j = 0; j < s; j++) starsText += "\u2B50";
-        for (var k = s; k < 3; k++) starsText += "\u2606";
-      }
-      node.innerHTML = '<div class="level-icon">' + lv.icon + '</div>' +
-        '<div class="level-num">' + (i + 1) + '</div>' +
-        '<div class="level-stars">' + starsText + '</div>';
-      if (unlocked) {
-        (function(idx) {
-          node.onclick = function() {
-            playClick();
-            startLevel(idx);
-          };
-        })(i);
-      }
-      container.appendChild(node);
-    }
-  }
-
-  function showScreen(id) {
-    var screens = document.getElementsByClassName("screen");
-    for (var i = 0; i < screens.length; i++) {
-      screens[i].className = screens[i].className.replace(" active", "");
-    }
-    var el = document.getElementById(id);
-    el.className += " active";
-  }
-
-  window.showSelect = function() {
+  /* ------------------------------------------------------------------
+     Navigation helpers
+  ------------------------------------------------------------------ */
+  function goMap() {
     running = false;
-    renderLevels();
-    showScreen("select-screen");
-  };
+    renderMap(LEVELS, gameState, function(lv) {
+      var i;
+      for (i = 0; i < LEVELS.length; i++) {
+        if (LEVELS[i].id === lv.id) { launchLevel(i); return; }
+      }
+    });
+    showScreen('map');
+  }
 
-  function parseGrid(level) {
-    var rows = level.grid;
+  document.getElementById('back-btn').addEventListener('click', function() { sndClick(); goMap(); });
+  document.getElementById('result-map-btn').addEventListener('click', function() { sndClick(); goMap(); });
+  document.getElementById('result-retry-btn').addEventListener('click', function() {
+    sndClick();
+    if (currentLevelIdx >= 0) launchLevel(currentLevelIdx);
+  });
+  document.getElementById('result-next-btn').addEventListener('click', function() {
+    sndClick();
+    if (currentLevelIdx >= 0 && currentLevelIdx < LEVELS.length - 1) {
+      launchLevel(currentLevelIdx + 1);
+    } else {
+      goMap();
+    }
+  });
+  document.getElementById('victory-map-btn').addEventListener('click', function() { sndClick(); goMap(); });
+
+  /* ------------------------------------------------------------------
+     Arrow / control buttons
+  ------------------------------------------------------------------ */
+  document.getElementById('btn-left').addEventListener('click',  function() { addCmd('left');  });
+  document.getElementById('btn-up').addEventListener('click',    function() { addCmd('up');    });
+  document.getElementById('btn-down').addEventListener('click',  function() { addCmd('down');  });
+  document.getElementById('btn-right').addEventListener('click', function() { addCmd('right'); });
+  document.getElementById('btn-undo').addEventListener('click',  undoCmd);
+  document.getElementById('btn-clear').addEventListener('click', clearCmd);
+  document.getElementById('btn-run').addEventListener('click',   runProgram);
+
+  /* ------------------------------------------------------------------
+     Launch a level
+  ------------------------------------------------------------------ */
+  function launchLevel(idx) {
+    currentLevelIdx = idx;
+    currentLevel = buildLevel(LEVELS[idx], idx);
+    program = [];
+    running = false;
+    collectiblesData = currentLevel.collectibles;
+    parseGrid(currentLevel.grid);
+    showScreen('game');
+    document.getElementById('level-title').textContent = currentLevel.icon + ' ' + currentLevel.title;
+    renderGrid();
+    renderProgram();
+    updateCollectDisplay();
+    setEnabled(true);
+    ensureAudio();
+    sndLevelStart();
+  }
+
+  /* ------------------------------------------------------------------
+     Parse 2D char grid into gridData, find start
+  ------------------------------------------------------------------ */
+  function parseGrid(grid2d) {
+    var r, c;
     gridData = [];
-    for (var r = 0; r < rows.length; r++) {
+    for (r = 0; r < grid2d.length; r++) {
       var row = [];
-      for (var c = 0; c < rows[r].length; c++) {
-        var ch = rows[r].charAt(c);
-        if (ch === "S") {
-          startRow = r;
-          startCol = c;
-          charRow = r;
-          charCol = c;
-        }
+      for (c = 0; c < grid2d[r].length; c++) {
+        var ch = grid2d[r][c];
+        if (ch === 'S') { startRow = r; startCol = c; charRow = r; charCol = c; }
         row.push(ch);
       }
       gridData.push(row);
     }
   }
 
-  function renderGrid(level) {
-    var el = document.getElementById("gridEl");
-    el.innerHTML = "";
+  /* ------------------------------------------------------------------
+     Render grid cells + collectibles + character
+  ------------------------------------------------------------------ */
+  function renderGrid() {
+    var el = document.getElementById('gridEl');
+    el.innerHTML = '';
     var numCols = gridData[0].length;
     var numRows = gridData.length;
-    var maxW = Math.min(window.innerWidth - 32, 500);
-    var cellSize = Math.floor((maxW - 12 - numCols * 4) / numCols);
-    if (cellSize > 48) cellSize = 48;
-    if (cellSize < 28) cellSize = 28;
-    var fontSize = Math.floor(cellSize * 0.6);
+    var maxW = Math.min(window.innerWidth - 40, 460);
+    curCellSize = Math.floor((maxW - 8 - numCols * 4) / numCols);
+    if (curCellSize > 44) curCellSize = 44;
+    if (curCellSize < 20) curCellSize = 20;
+    var fs = Math.floor(curCellSize * 0.55);
+    var r, c, k;
 
-    for (var r = 0; r < numRows; r++) {
-      var rowDiv = document.createElement("div");
-      rowDiv.className = "grid-row";
-      for (var c = 0; c < numCols; c++) {
-        var cell = document.createElement("div");
-        cell.className = "grid-cell";
-        cell.style.width = cellSize + "px";
-        cell.style.height = cellSize + "px";
-        cell.style.fontSize = fontSize + "px";
-        cell.setAttribute("data-r", r);
-        cell.setAttribute("data-c", c);
+    for (r = 0; r < numRows; r++) {
+      var row = document.createElement('div');
+      row.className = 'grid-row';
+      for (c = 0; c < numCols; c++) {
+        var cell = document.createElement('div');
+        cell.className = 'grid-cell';
+        cell.style.width  = curCellSize + 'px';
+        cell.style.height = curCellSize + 'px';
+        cell.style.fontSize = fs + 'px';
+        cell.setAttribute('data-r', r);
+        cell.setAttribute('data-c', c);
         var ch = gridData[r][c];
-        if (ch === "W") {
-          cell.className += " cell-wall";
-        } else if (ch === "S") {
-          cell.className += " cell-start";
-        } else if (ch === "F") {
-          cell.className += " cell-finish";
-          cell.textContent = level.finish;
+        if (ch === 'W') {
+          cell.className += ' cell-wall';
+        } else if (ch === 'S') {
+          cell.className += ' cell-start';
+        } else if (ch === 'F') {
+          cell.className += ' cell-finish';
+          cell.textContent = currentLevel.finish;
         } else {
-          cell.className += " cell-path";
+          cell.className += ' cell-path';
         }
-        rowDiv.appendChild(cell);
+        row.appendChild(cell);
       }
-      el.appendChild(rowDiv);
+      el.appendChild(row);
     }
 
-    var charEl = document.createElement("div");
-    charEl.className = "character";
-    charEl.id = "charEl";
-    charEl.textContent = level.char;
-    charEl.style.fontSize = fontSize + "px";
-    charEl.style.width = cellSize + "px";
-    charEl.style.height = cellSize + "px";
-    charEl.style.lineHeight = cellSize + "px";
-    charEl.style.textAlign = "center";
+    /* collectibles */
+    for (k = 0; k < collectiblesData.length; k++) {
+      if (!collectiblesData[k].collected) renderCollectible(collectiblesData[k]);
+    }
+
+    /* character */
+    var charEl = document.createElement('div');
+    charEl.className = 'character';
+    charEl.id = 'charEl';
+    charEl.textContent = currentLevel.char;
+    charEl.style.fontSize = Math.floor(curCellSize * 0.65) + 'px';
+    charEl.style.width  = curCellSize + 'px';
+    charEl.style.height = curCellSize + 'px';
+    charEl.style.lineHeight = curCellSize + 'px';
     el.appendChild(charEl);
-    positionChar(cellSize);
+    positionChar();
   }
 
-  function getCellSize() {
-    var firstCell = document.querySelector(".grid-cell");
-    if (!firstCell) return 48;
-    return firstCell.offsetWidth;
+  function renderCollectible(coll) {
+    var el = document.getElementById('gridEl');
+    var cellEl = el.querySelector('[data-r="' + coll.row + '"][data-c="' + coll.col + '"]');
+    if (!cellEl) return;
+    var span = document.createElement('span');
+    span.className = 'collectible pop-in';
+    span.id = 'coll-' + coll.row + '-' + coll.col;
+    span.textContent = coll.emoji;
+    span.style.fontSize = Math.floor(curCellSize * 0.5) + 'px';
+    span.style.width  = curCellSize + 'px';
+    span.style.height = curCellSize + 'px';
+    span.style.lineHeight = curCellSize + 'px';
+    cellEl.appendChild(span);
   }
 
-  function positionChar(cellSize) {
-    var el = document.getElementById("charEl");
-    if (!el) return;
-    if (!cellSize) cellSize = getCellSize();
-    var margin = 2;
-    var padding = 6;
-    el.style.left = (padding + charCol * (cellSize + margin * 2) + margin) + "px";
-    el.style.top = (padding + charRow * (cellSize + margin * 2) + margin) + "px";
+  function positionChar() {
+    var charEl = document.getElementById('charEl');
+    if (!charEl) return;
+    var margin = 2, pad = 4;
+    charEl.style.left = (pad + charCol * (curCellSize + margin * 2) + margin) + 'px';
+    charEl.style.top  = (pad + charRow * (curCellSize + margin * 2) + margin) + 'px';
   }
 
-  function renderProgram(level) {
-    var slotsEl = document.getElementById("programSlots");
-    slotsEl.innerHTML = "";
-    var arrows = { left: "\u2B05", up: "\u2B06", down: "\u2B07", right: "\u27A1" };
-    for (var i = 0; i < level.maxCmd; i++) {
-      var slot = document.createElement("div");
-      slot.className = "program-slot";
-      slot.setAttribute("data-idx", i);
-      if (i < program.length) {
-        slot.className += " filled";
-        slot.textContent = arrows[program[i]];
-      } else {
-        slot.textContent = "\u25FB";
-      }
+  /* ------------------------------------------------------------------
+     Program slots
+  ------------------------------------------------------------------ */
+  var ARROWS = { left:'\u2B05', up:'\u2B06', down:'\u2B07', right:'\u27A1' };
+
+  function renderProgram() {
+    var slotsEl = document.getElementById('program-slots');
+    slotsEl.innerHTML = '';
+    var maxCmd = currentLevel.maxCmd;
+    for (var i = 0; i < maxCmd; i++) {
+      var slot = document.createElement('div');
+      slot.className = 'program-slot' + (i < program.length ? ' filled' : '');
+      slot.setAttribute('data-idx', i);
+      slot.textContent = i < program.length ? ARROWS[program[i]] : '\u25FB';
       slotsEl.appendChild(slot);
     }
-    document.getElementById("programLabel").textContent =
-      "\u041F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0430: " + program.length + " / " + level.maxCmd;
+    document.getElementById('program-label').textContent =
+      '\u041f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0430: ' + program.length + ' / ' + maxCmd;
   }
-
-  function setButtonsEnabled(enabled) {
-    var btns = document.getElementById("arrowButtons").getElementsByTagName("button");
-    for (var i = 0; i < btns.length; i++) {
-      if (enabled && program.length < LEVELS[currentLevel].maxCmd) {
-        btns[i].className = btns[i].className.replace(" disabled", "");
-      } else {
-        if (btns[i].className.indexOf("disabled") === -1) btns[i].className += " disabled";
-      }
-    }
-    var btnRun = document.getElementById("btnRun");
-    var btnUndo = document.getElementById("btnUndo");
-    var btnClear = document.getElementById("btnClear");
-    if (enabled && program.length > 0) {
-      btnRun.className = btnRun.className.replace(" disabled", "");
-      btnUndo.className = btnUndo.className.replace(" disabled", "");
-      btnClear.className = btnClear.className.replace(" disabled", "");
-    } else {
-      if (btnRun.className.indexOf("disabled") === -1) btnRun.className += " disabled";
-      if (btnUndo.className.indexOf("disabled") === -1) btnUndo.className += " disabled";
-      if (btnClear.className.indexOf("disabled") === -1) btnClear.className += " disabled";
-    }
-    if (!enabled) {
-      for (var j = 0; j < btns.length; j++) {
-        if (btns[j].className.indexOf("disabled") === -1) btns[j].className += " disabled";
-      }
-    }
-  }
-
-  function startLevel(idx) {
-    currentLevel = idx;
-    var level = LEVELS[idx];
-    program = [];
-    running = false;
-    parseGrid(level);
-    showScreen("game-screen");
-    document.getElementById("gameTitle").textContent = level.icon + " " + level.name;
-    renderGrid(level);
-    renderProgram(level);
-    setButtonsEnabled(true);
-  }
-
-  window.addCommand = function(dir) {
-    if (running) return;
-    var level = LEVELS[currentLevel];
-    if (program.length >= level.maxCmd) return;
-    playClick();
-    program.push(dir);
-    renderProgram(level);
-    if (program.length >= level.maxCmd) {
-      var btns = document.getElementById("arrowButtons").getElementsByTagName("button");
-      for (var i = 0; i < btns.length; i++) {
-        if (btns[i].className.indexOf("disabled") === -1) btns[i].className += " disabled";
-      }
-    }
-    setButtonsEnabled(true);
-  };
-
-  window.undoCommand = function() {
-    if (running || program.length === 0) return;
-    playClick();
-    program.pop();
-    renderProgram(LEVELS[currentLevel]);
-    setButtonsEnabled(true);
-  };
-
-  window.clearProgram = function() {
-    if (running) return;
-    playClick();
-    program = [];
-    charRow = startRow;
-    charCol = startCol;
-    positionChar();
-    renderProgram(LEVELS[currentLevel]);
-    setButtonsEnabled(true);
-  };
 
   function highlightSlot(idx) {
-    var slots = document.getElementById("programSlots").children;
+    var slots = document.getElementById('program-slots').children;
     for (var i = 0; i < slots.length; i++) {
-      slots[i].className = slots[i].className.replace(" active", "");
+      slots[i].className = slots[i].className.replace(' active', '');
     }
-    if (idx >= 0 && idx < slots.length) {
-      slots[idx].className += " active";
+    if (idx >= 0 && idx < slots.length) slots[idx].className += ' active';
+  }
+
+  function updateCollectDisplay() {
+    var total = collectiblesData.length;
+    var got = 0;
+    for (var i = 0; i < collectiblesData.length; i++) {
+      if (collectiblesData[i].collected) got++;
+    }
+    var el = document.getElementById('collect-display');
+    if (total > 0) {
+      el.textContent = '\u2B50 ' + got + '/' + total;
+    } else {
+      el.textContent = '';
     }
   }
 
-  window.runProgram = function() {
+  /* ------------------------------------------------------------------
+     Enable / disable buttons
+  ------------------------------------------------------------------ */
+  function setEnabled(on) {
+    var arrowIds = ['btn-left','btn-up','btn-down','btn-right'];
+    var full = on && currentLevel && program.length >= currentLevel.maxCmd;
+    var i;
+    for (i = 0; i < arrowIds.length; i++) {
+      var ab = document.getElementById(arrowIds[i]);
+      ab.className = ab.className.replace(' disabled', '');
+      if (!on || full) ab.className += ' disabled';
+    }
+    var hasCmd = program.length > 0;
+    var runEl   = document.getElementById('btn-run');
+    var undoEl  = document.getElementById('btn-undo');
+    var clearEl = document.getElementById('btn-clear');
+    runEl.className   = runEl.className.replace(' disabled', '');
+    undoEl.className  = undoEl.className.replace(' disabled', '');
+    clearEl.className = clearEl.className.replace(' disabled', '');
+    if (!on || !hasCmd) {
+      runEl.className   += ' disabled';
+      undoEl.className  += ' disabled';
+      clearEl.className += ' disabled';
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     Command functions
+  ------------------------------------------------------------------ */
+  function addCmd(dir) {
+    if (running || !currentLevel || program.length >= currentLevel.maxCmd) return;
+    ensureAudio(); sndClick();
+    program.push(dir);
+    renderProgram();
+    setEnabled(true);
+  }
+
+  function undoCmd() {
     if (running || program.length === 0) return;
+    ensureAudio(); sndClick();
+    program.pop();
+    renderProgram();
+    setEnabled(true);
+  }
+
+  function clearCmd() {
+    if (running) return;
+    ensureAudio(); sndClick();
+    program = [];
+    charRow = startRow; charCol = startCol;
+    positionChar();
+    /* restore any collected items visually */
+    for (var k = 0; k < collectiblesData.length; k++) {
+      collectiblesData[k].collected = false;
+    }
+    renderGrid();
+    renderProgram();
+    updateCollectDisplay();
+    setEnabled(true);
+  }
+
+  /* ------------------------------------------------------------------
+     Run program — step-by-step animated execution
+  ------------------------------------------------------------------ */
+  function runProgram() {
+    if (running || program.length === 0) return;
+    ensureAudio();
     running = true;
-    setButtonsEnabled(false);
-    charRow = startRow;
-    charCol = startCol;
+    setEnabled(false);
+    charRow = startRow; charCol = startCol;
+    /* reset collectibles for this run */
+    for (var k = 0; k < collectiblesData.length; k++) {
+      collectiblesData[k].collected = false;
+    }
+    renderGrid();
+    updateCollectDisplay();
     positionChar();
 
     var step = 0;
+
     function doStep() {
       if (step >= program.length) {
         highlightSlot(-1);
@@ -1098,130 +738,171 @@ body {
       }
       highlightSlot(step);
       var dir = program[step];
-      var nr = charRow;
-      var nc = charCol;
-      if (dir === "up") nr--;
-      else if (dir === "down") nr++;
-      else if (dir === "left") nc--;
-      else if (dir === "right") nc++;
+      var nr = charRow, nc = charCol;
+      if (dir === 'up')    nr--;
+      if (dir === 'down')  nr++;
+      if (dir === 'left')  nc--;
+      if (dir === 'right') nc++;
 
-      if (nr < 0 || nr >= gridData.length || nc < 0 || nc >= gridData[0].length || gridData[nr][nc] === "W") {
-        playFail();
-        var charEl = document.getElementById("charEl");
-        charEl.className = charEl.className.replace(" shake", "");
+      /* wall check */
+      if (nr < 0 || nr >= gridData.length || nc < 0 || nc >= gridData[0].length || gridData[nr][nc] === 'W') {
+        var charEl = document.getElementById('charEl');
+        charEl.className = charEl.className.replace(' shake', '');
         void charEl.offsetWidth;
-        charEl.className += " shake";
+        charEl.className += ' shake';
+        playTone(180, 0.25, 'square', 0.12);
         setTimeout(function() {
           highlightSlot(-1);
           running = false;
           showFail();
-        }, 600);
-        return;
-      }
-
-      charRow = nr;
-      charCol = nc;
-      playStep();
-      positionChar();
-
-      if (gridData[nr][nc] === "F") {
-        setTimeout(function() {
-          highlightSlot(-1);
-          running = false;
-          showWin(program.length);
         }, 500);
         return;
       }
 
-      step++;
-      setTimeout(doStep, 400);
-    }
-    setTimeout(doStep, 200);
-  };
+      charRow = nr; charCol = nc;
+      sndStep();
+      positionChar();
 
+      /* collectible check */
+      for (var k = 0; k < collectiblesData.length; k++) {
+        var coll = collectiblesData[k];
+        if (!coll.collected && coll.row === nr && coll.col === nc) {
+          coll.collected = true;
+          sndCollect();
+          updateCollectDisplay();
+          (function(id) {
+            var span = document.getElementById(id);
+            if (span) {
+              span.className = span.className.replace('pop-in', '') + ' pop-out';
+              setTimeout(function() {
+                var s2 = document.getElementById(id);
+                if (s2 && s2.parentNode) s2.parentNode.removeChild(s2);
+              }, 220);
+            }
+          })('coll-' + nr + '-' + nc);
+          break;
+        }
+      }
+
+      /* finish check */
+      if (gridData[nr][nc] === 'F') {
+        setTimeout(function() {
+          highlightSlot(-1);
+          running = false;
+          showWin(program.length);
+        }, 450);
+        return;
+      }
+
+      step++;
+      setTimeout(doStep, 380);
+    }
+
+    setTimeout(doStep, 180);
+  }
+
+  /* ------------------------------------------------------------------
+     Win / fail overlays (uses shared engine showResult)
+  ------------------------------------------------------------------ */
   function showFail() {
-    playFail();
-    var overlay = document.getElementById("msgOverlay");
-    document.getElementById("msgEmoji").textContent = "\uD83D\uDE22";
-    document.getElementById("msgText").textContent = "\u041D\u0435 \u043F\u043E\u043B\u0443\u0447\u0438\u043B\u043E\u0441\u044C!";
-    document.getElementById("msgSub").textContent = "\u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439 \u0435\u0449\u0451 \u0440\u0430\u0437!";
-    document.getElementById("msgStars").textContent = "";
-    var btns = document.getElementById("msgButtons");
-    btns.innerHTML = '<button class="msg-btn msg-btn-primary" onclick="closeMsg(); clearProgram();">\uD83D\uDD04 \u0415\u0449\u0451 \u0440\u0430\u0437</button>';
-    overlay.className = "msg-overlay visible";
+    sndWrong();
+    var overlay = {
+      icon: '\uD83D\uDE22',
+      title: currentLevel.title,
+      stars: 0,
+      scoreText: '\u041d\u0435 \u0434\u043e\u0448\u0451\u043b... \u043f\u043e\u043f\u0440\u043e\u0431\u0443\u0439 \u0435\u0449\u0451!',
+      msgs: ['\u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439 \u0435\u0449\u0451 \u0440\u0430\u0437!','','','']
+    };
+    document.getElementById('result-icon').textContent  = overlay.icon;
+    document.getElementById('result-title').textContent = overlay.title;
+    document.getElementById('result-stars').textContent = '\u2606\u2606\u2606';
+    document.getElementById('result-score').textContent = overlay.scoreText;
+    document.getElementById('result-msg').textContent   = overlay.msgs[0];
+    document.getElementById('result-next-btn').style.display = 'none';
+    showScreen('result');
   }
 
   function showWin(moves) {
-    playWin();
-    var level = LEVELS[currentLevel];
-    var opt = level.optimal;
+    var level = currentLevel;
+    var opt   = level.optimal;
+
+    /* stars: based on moves */
     var stars = 1;
-    if (moves <= opt) stars = 3;
+    if (moves <= opt)     stars = 3;
     else if (moves <= opt + 2) stars = 2;
 
-    var prev = state.stars[currentLevel] || 0;
-    if (stars > prev) state.stars[currentLevel] = stars;
-    if (currentLevel + 1 >= state.unlocked && currentLevel + 1 < LEVELS.length) {
-      state.unlocked = currentLevel + 2;
+    /* bonus: collected all → bump up one star if not already 3 */
+    var allCollected = true;
+    for (var k = 0; k < collectiblesData.length; k++) {
+      if (!collectiblesData[k].collected) { allCollected = false; break; }
     }
-    saveState();
+    if (allCollected && collectiblesData.length > 0 && stars < 3) stars = stars + 1;
 
-    var charEl = document.getElementById("charEl");
-    charEl.className = charEl.className.replace(" bounce", "");
-    void charEl.offsetWidth;
-    charEl.className += " bounce";
+    /* save */
+    var prev = gameState.levels[level.id].stars || 0;
+    if (stars > prev) gameState.levels[level.id].stars = stars;
 
+    /* unlock next */
+    if (stars > 0 && currentLevelIdx < LEVELS.length - 1) {
+      gameState.levels[LEVELS[currentLevelIdx + 1].id].unlocked = true;
+    }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState)); } catch(e) {}
+
+    /* bounce char */
+    var charEl = document.getElementById('charEl');
+    if (charEl) {
+      charEl.className = charEl.className.replace(' bounce2', '');
+      void charEl.offsetWidth;
+      charEl.className += ' bounce2';
+    }
     if (stars === 3) spawnConfetti();
 
-    var starsText = "";
-    for (var i = 0; i < stars; i++) starsText += "\u2B50";
-    for (var j = stars; j < 3; j++) starsText += "\u2606";
-
-    var overlay = document.getElementById("msgOverlay");
-    document.getElementById("msgEmoji").textContent = "\uD83C\uDF89";
-    document.getElementById("msgText").textContent = "\u041C\u043E\u043B\u043E\u0434\u0435\u0446!";
-    document.getElementById("msgSub").textContent = "\u0428\u0430\u0433\u043E\u0432: " + moves + " (\u043E\u043F\u0442\u0438\u043C\u0430\u043B\u044C\u043D\u043E: " + opt + ")";
-    document.getElementById("msgStars").textContent = starsText;
-    var btnsHtml = '<button class="msg-btn msg-btn-secondary" onclick="closeMsg(); clearProgram();">\uD83D\uDD04 \u0415\u0449\u0451</button>';
-    if (currentLevel < LEVELS.length - 1) {
-      btnsHtml += '<button class="msg-btn msg-btn-primary" onclick="closeMsg(); startLevel(' + (currentLevel + 1) + ');">\u27A1 \u0414\u0430\u043B\u044C\u0448\u0435</button>';
-    } else {
-      btnsHtml += '<button class="msg-btn msg-btn-primary" onclick="closeMsg(); showSelect();">\uD83C\uDFC6 \u041A\u043E\u043D\u0435\u0446!</button>';
+    /* check all done */
+    var allDone = true;
+    for (var i = 0; i < LEVELS.length; i++) {
+      if (!gameState.levels[LEVELS[i].id].stars) { allDone = false; break; }
     }
-    document.getElementById("msgButtons").innerHTML = btnsHtml;
-    overlay.className = "msg-overlay visible";
+    if (allDone) {
+      sndVictory();
+      var vs = getTotalStars(gameState);
+      var vm = LEVELS.length * 3;
+      document.getElementById('victory-stars').textContent = '\u2B50 ' + vs + ' / ' + vm;
+      document.getElementById('victory-score').textContent = '\u0412\u0441\u0435 \u0443\u0440\u043e\u0432\u043d\u0438 \u043f\u0440\u043e\u0439\u0434\u0435\u043d\u044b!';
+      showScreen('victory');
+      return;
+    }
+
+    var starsStr = repeatStr('\u2B50', stars) + repeatStr('\u2606', 3 - stars);
+    var collectStr = (collectiblesData.length > 0 && allCollected)
+      ? ' \u00b7 \uD83C\uDF1F \u0412\u0441\u0451 \u0441\u043e\u0431\u0440\u0430\u043d\u043e!'
+      : '';
+    var icons = ['\uD83D\uDE22','\uD83D\uDE42','\uD83D\uDE0A','\uD83D\uDE03'];
+    var msgs  = [
+      '\u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439 \u0435\u0449\u0451 \u0440\u0430\u0437!',
+      '\u041d\u0435\u043f\u043b\u043e\u0445\u043e! \u0422\u044b \u043c\u043e\u0436\u0435\u0448\u044c \u043b\u0443\u0447\u0448\u0435!',
+      '\u0417\u0434\u043e\u0440\u043e\u0432\u043e! \u041f\u043e\u0447\u0442\u0438 \u043e\u0442\u043b\u0438\u0447\u043d\u043e!',
+      '\u0422\u044b \u0441\u0443\u043f\u0435\u0440! \u041c\u043e\u043b\u043e\u0434\u0435\u0446!'
+    ];
+
+    document.getElementById('result-icon').textContent  = icons[stars];
+    document.getElementById('result-title').textContent = level.title;
+    document.getElementById('result-stars').textContent = starsStr;
+    document.getElementById('result-score').textContent = '\u0428\u0430\u0433\u043e\u0432: ' + moves + ' (\u043e\u043f\u0442\u0438\u043c: ' + opt + ')' + collectStr;
+    document.getElementById('result-msg').textContent   = msgs[stars];
+
+    var nextBtn = document.getElementById('result-next-btn');
+    nextBtn.style.display = currentLevelIdx < LEVELS.length - 1 ? 'inline-block' : 'none';
+
+    if (stars > 0) sndStar();
+    showScreen('result');
   }
 
-  window.closeMsg = function() {
-    document.getElementById("msgOverlay").className = "msg-overlay";
-  };
+  /* ------------------------------------------------------------------
+     Boot
+  ------------------------------------------------------------------ */
+  goMap();
 
-  function spawnConfetti() {
-    var container = document.getElementById("confettiContainer");
-    container.innerHTML = "";
-    var colors = ["#ff6b6b", "#feca57", "#48dbfb", "#ff9ff3", "#54a0ff", "#5f27cd", "#01a3a4", "#ff9f43"];
-    for (var i = 0; i < 60; i++) {
-      var piece = document.createElement("div");
-      piece.className = "confetti-piece";
-      piece.style.left = (Math.random() * 100) + "%";
-      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
-      piece.style.width = (6 + Math.random() * 8) + "px";
-      piece.style.height = (6 + Math.random() * 8) + "px";
-      piece.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
-      piece.style.webkitAnimationDelay = (Math.random() * 1.5) + "s";
-      piece.style.animationDelay = (Math.random() * 1.5) + "s";
-      piece.style.webkitAnimationDuration = (1.5 + Math.random() * 1.5) + "s";
-      piece.style.animationDuration = (1.5 + Math.random() * 1.5) + "s";
-      container.appendChild(piece);
-    }
-    setTimeout(function() { container.innerHTML = ""; }, 4000);
-  }
-
-  window.startLevel = startLevel;
-
-  loadState();
-  document.getElementById("soundBtn").textContent = state.soundOn ? "\uD83D\uDD0A" : "\uD83D\uDD07";
-  renderLevels();
+})();
 </script>
 </body>
 </html>
