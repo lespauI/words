@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Программируй путь!</title>
+<link rel="stylesheet" href="shared/styles.css">
 <style>
 * {
   margin: 0;
@@ -632,8 +633,9 @@ body {
 
 <div class="confetti-container" id="confettiContainer"></div>
 
+<script src="shared/audio.js"></script>
+<script src="shared/engine.js"></script>
 <script>
-(function() {
   var LEVELS = [
     {
       name: "\u041C\u0430\u0448\u0438\u043D\u043A\u0430 \u0435\u0434\u0435\u0442 \u0434\u043E\u043C\u043E\u0439",
@@ -1220,7 +1222,6 @@ body {
   loadState();
   document.getElementById("soundBtn").textContent = state.soundOn ? "\uD83D\uDD0A" : "\uD83D\uDD07";
   renderLevels();
-})();
 </script>
 </body>
 </html>

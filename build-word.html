@@ -4,110 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Собери слово</title>
+    <link rel="stylesheet" href="shared/styles.css">
     <style>
-        * { margin: 0; padding: 0; -webkit-box-sizing: border-box; box-sizing: border-box; }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: -webkit-linear-gradient(315deg, #74b9ff 0%, #a29bfe 50%, #fd79a8 100%);
-            background: linear-gradient(135deg, #74b9ff 0%, #a29bfe 50%, #fd79a8 100%);
-            min-height: 100vh;
-            display: -webkit-box;
-            display: -webkit-flex;
-            display: flex;
-            -webkit-box-align: center;
-            -webkit-align-items: center;
-            align-items: center;
-            -webkit-box-pack: center;
-            -webkit-justify-content: center;
-            justify-content: center;
-            color: #333;
-            overflow-x: hidden;
-        }
-
-        .screen { display: none; width: 94%; max-width: 520px; }
-        .screen.active { display: block; }
-
-        .card {
-            background: #fff;
-            border-radius: 32px;
-            padding: 28px 20px;
-            -webkit-box-shadow: 0 16px 48px rgba(0,0,0,0.2);
-            box-shadow: 0 16px 48px rgba(0,0,0,0.2);
-            text-align: center;
-            border: 3px solid #f0e6ff;
-        }
-
-        h1 { font-size: 28px; color: #6c5ce7; margin-bottom: 4px; }
-        h2 { font-size: 22px; color: #555; margin-bottom: 16px; }
-        .subtitle { font-size: 15px; color: #b0a0c0; margin-bottom: 20px; }
-
-        .map-path {
-            display: -webkit-box;
-            display: -webkit-flex;
-            display: flex;
-            -webkit-box-orient: vertical;
-            -webkit-flex-direction: column;
-            flex-direction: column;
-            -webkit-box-align: center;
-            -webkit-align-items: center;
-            align-items: center;
-            padding: 12px 0;
-            max-height: 55vh;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        .map-node {
-            display: -webkit-box;
-            display: -webkit-flex;
-            display: flex;
-            -webkit-box-align: center;
-            -webkit-align-items: center;
-            align-items: center;
-            padding: 14px 18px;
-            border-radius: 20px;
-            width: 100%;
-            max-width: 380px;
-            cursor: pointer;
-            -webkit-transition: all 0.2s;
-            transition: all 0.2s;
-            background: #f8f5ff;
-            border: 3px solid #e8e0f0;
-        }
-
-        .map-node.locked { opacity: 0.4; cursor: default; }
-
-        .map-node.current {
-            border-color: #6c5ce7;
-            background: #f0ebff;
-            -webkit-box-shadow: 0 4px 20px rgba(108,92,231,0.25);
-            box-shadow: 0 4px 20px rgba(108,92,231,0.25);
-            -webkit-animation: pulse-border 2s ease-in-out infinite;
-            animation: pulse-border 2s ease-in-out infinite;
-        }
-
-        @-webkit-keyframes pulse-border {
-            0%,100% { -webkit-box-shadow: 0 4px 20px rgba(108,92,231,0.25); box-shadow: 0 4px 20px rgba(108,92,231,0.25); }
-            50% { -webkit-box-shadow: 0 4px 28px rgba(108,92,231,0.45); box-shadow: 0 4px 28px rgba(108,92,231,0.45); }
-        }
-        @keyframes pulse-border {
-            0%,100% { -webkit-box-shadow: 0 4px 20px rgba(108,92,231,0.25); box-shadow: 0 4px 20px rgba(108,92,231,0.25); }
-            50% { -webkit-box-shadow: 0 4px 28px rgba(108,92,231,0.45); box-shadow: 0 4px 28px rgba(108,92,231,0.45); }
-        }
-
-        .map-node.completed { border-color: #00b894; background: #f0faf6; }
-        .map-node.final-node { border-color: #fdcb6e; background: #fffdf5; }
-        .map-node.final-node.completed { border-color: #f39c12; background: #fff9e6; }
-
-        .map-connector { width: 4px; height: 18px; background: #e0d8ee; border-radius: 2px; margin: 0 auto; }
-        .map-connector.done { background: #00b894; }
-
-        .node-icon { font-size: 36px; width: 52px; height: 52px; line-height: 52px; text-align: center; -webkit-flex-shrink: 0; flex-shrink: 0; margin-right: 12px; }
-        .node-info { text-align: left; -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; }
-        .node-title { font-weight: 700; font-size: 15px; color: #333; }
-        .node-desc { font-size: 12px; color: #999; margin-top: 2px; }
-        .node-stars { font-size: 20px; -webkit-flex-shrink: 0; flex-shrink: 0; letter-spacing: 2px; margin-left: 8px; }
+        .card { padding: 28px 20px; }
 
         .total-stars-badge {
             background: #f0ebff;
@@ -118,34 +17,16 @@
             border-radius: 16px;
             display: inline-block;
             margin-bottom: 16px;
-        }
-
-        .level-header {
-            display: -webkit-box;
-            display: -webkit-flex;
-            display: flex;
-            -webkit-box-align: center;
-            -webkit-align-items: center;
-            align-items: center;
-            -webkit-box-pack: justify;
-            -webkit-justify-content: space-between;
-            justify-content: space-between;
-            margin-bottom: 8px;
+            -webkit-box-shadow: none;
+            box-shadow: none;
         }
 
         .icon-btn {
-            width: 48px; height: 48px; border-radius: 16px; border: none;
-            font-size: 24px; cursor: pointer; text-align: center; line-height: 48px;
-            -webkit-transition: all 0.2s; transition: all 0.2s;
-            -webkit-box-shadow: 0 3px 0 rgba(0,0,0,0.1); box-shadow: 0 3px 0 rgba(0,0,0,0.1);
+            -webkit-box-shadow: 0 3px 0 rgba(0,0,0,0.1);
+            box-shadow: 0 3px 0 rgba(0,0,0,0.1);
         }
-        .back-btn { background: #f0ebff; color: #6c5ce7; }
-        .score-badge { background: #f0ebff; color: #6c5ce7; font-weight: 700; font-size: 16px; padding: 8px 16px; border-radius: 16px; }
 
-        .progress-bar-container { width: 100%; height: 12px; background: #f0e6ff; border-radius: 6px; margin-bottom: 12px; overflow: hidden; }
-        .progress-bar { height: 100%; background: #6c5ce7; border-radius: 6px; -webkit-transition: width 0.4s ease; transition: width 0.4s ease; }
-
-        .round-info { font-size: 14px; color: #b0a0c0; margin-bottom: 8px; }
+        .progress-bar-container { margin-bottom: 12px; }
 
         .emoji-display {
             font-size: 80px;
@@ -234,10 +115,7 @@
             80% { transform: translateX(6px); }
         }
 
-        .shake {
-            -webkit-animation: shake 0.5s ease;
-            animation: shake 0.5s ease;
-        }
+        .shake { -webkit-animation: shake 0.5s ease; animation: shake 0.5s ease; }
 
         @-webkit-keyframes pop {
             0% { -webkit-transform: scale(1); }
@@ -250,10 +128,7 @@
             100% { transform: scale(1); }
         }
 
-        .pop {
-            -webkit-animation: pop 0.3s ease;
-            animation: pop 0.3s ease;
-        }
+        .pop { -webkit-animation: pop 0.3s ease; animation: pop 0.3s ease; }
 
         .tiles-row {
             display: -webkit-box;
@@ -335,24 +210,7 @@
             box-shadow: 0 1px 0 #c4b8e8;
         }
 
-        .message { font-size: 20px; font-weight: 700; min-height: 30px; margin-bottom: 10px; }
-        .message.correct { color: #00b894; }
-        .message.wrong { color: #e74c3c; }
-
-        .btn-big {
-            padding: 14px 36px;
-            font-size: 18px;
-            font-weight: 700;
-            border: none;
-            border-radius: 20px;
-            cursor: pointer;
-            -webkit-transition: all 0.2s;
-            transition: all 0.2s;
-            display: inline-block;
-            -webkit-box-shadow: 0 4px 0 rgba(0,0,0,0.15);
-            box-shadow: 0 4px 0 rgba(0,0,0,0.15);
-            margin: 4px;
-        }
+        .message { min-height: 30px; margin-bottom: 10px; }
 
         .btn-big:active {
             -webkit-transform: translateY(3px);
@@ -361,39 +219,7 @@
             box-shadow: 0 1px 0 rgba(0,0,0,0.15);
         }
 
-        .btn-primary { background: #6c5ce7; color: #fff; }
-        .btn-secondary { background: #e0d5ff; color: #6c5ce7; }
-        .btn-success { background: #00b894; color: #fff; }
-
-        .result-icon { font-size: 72px; margin: 12px 0; }
-        .result-stars { font-size: 48px; margin: 12px 0; letter-spacing: 6px; }
-        .result-score { font-size: 20px; color: #555; margin-bottom: 6px; }
-        .result-msg { font-size: 17px; color: #b0a0c0; margin-bottom: 24px; }
-
-        .result-actions {
-            display: -webkit-box;
-            display: -webkit-flex;
-            display: flex;
-            -webkit-box-pack: center;
-            -webkit-justify-content: center;
-            justify-content: center;
-            -webkit-flex-wrap: wrap;
-            flex-wrap: wrap;
-        }
-
-        .victory-trophy { font-size: 88px; margin: 12px 0; }
-
-        .confetti-container {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            pointer-events: none;
-            overflow: hidden;
-            z-index: 999;
-        }
-
         .confetti {
-            position: absolute;
             top: -20px;
             border-radius: 3px;
             -webkit-animation: fall linear forwards;
@@ -409,31 +235,7 @@
             100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
         }
 
-        .mascot {
-            font-size: 64px;
-            margin-bottom: 4px;
-            display: block;
-            -webkit-animation: mascot-wave 3s ease-in-out infinite;
-            animation: mascot-wave 3s ease-in-out infinite;
-        }
-
-        @-webkit-keyframes mascot-wave {
-            0%,100% { -webkit-transform: rotate(0); }
-            25% { -webkit-transform: rotate(-8deg); }
-            75% { -webkit-transform: rotate(8deg); }
-        }
-        @keyframes mascot-wave {
-            0%,100% { transform: rotate(0); }
-            25% { transform: rotate(-8deg); }
-            75% { transform: rotate(8deg); }
-        }
-
-        .sound-toggle {
-            position: fixed;
-            top: 16px;
-            right: 16px;
-            z-index: 100;
-        }
+        .mascot { display: block; }
 
         .hint-label {
             font-size: 12px;
@@ -506,76 +308,11 @@
 
 <div class="confetti-container" id="confetti-container"></div>
 
+<script src="shared/audio.js"></script>
+<script src="shared/engine.js"></script>
 <script>
-(function() {
-    "use strict";
-
-    var AudioCtx = window.AudioContext || window.webkitAudioContext;
-    var audioCtx = null;
-    var soundEnabled = true;
-
-    function ensureAudio() {
-        if (!audioCtx && AudioCtx) audioCtx = new AudioCtx();
-        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-    }
-
-    function playTone(freq, duration, type, vol) {
-        if (!soundEnabled || !audioCtx) return;
-        try {
-            var osc = audioCtx.createOscillator();
-            var gain = audioCtx.createGain();
-            osc.type = type || 'sine';
-            osc.frequency.value = freq;
-            gain.gain.setValueAtTime(vol || 0.3, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(0);
-            osc.stop(audioCtx.currentTime + duration);
-        } catch(e) {}
-    }
-
-    function sndCorrect() {
-        playTone(523, 0.12, 'sine', 0.25);
-        setTimeout(function() { playTone(659, 0.12, 'sine', 0.25); }, 80);
-        setTimeout(function() { playTone(784, 0.2, 'sine', 0.25); }, 160);
-    }
-
-    function sndWrong() {
-        playTone(300, 0.15, 'square', 0.15);
-        setTimeout(function() { playTone(250, 0.25, 'square', 0.12); }, 120);
-    }
-
-    function sndClick() {
-        playTone(880, 0.06, 'sine', 0.12);
-    }
-
     function sndTile() {
         playTone(660, 0.08, 'sine', 0.15);
-    }
-
-    function sndStar() {
-        var notes = [523, 659, 784, 1047];
-        for (var i = 0; i < notes.length; i++) {
-            (function(n, delay) {
-                setTimeout(function() { playTone(n, 0.2, 'sine', 0.2); }, delay);
-            })(notes[i], i * 120);
-        }
-    }
-
-    function sndVictory() {
-        var notes = [523, 659, 784, 880, 1047, 1175, 1319, 1568];
-        for (var i = 0; i < notes.length; i++) {
-            (function(n, delay) {
-                setTimeout(function() { playTone(n, 0.25, 'triangle', 0.2); }, delay);
-            })(notes[i], i * 100);
-        }
-    }
-
-    function sndLevelStart() {
-        playTone(440, 0.1, 'sine', 0.15);
-        setTimeout(function() { playTone(554, 0.1, 'sine', 0.15); }, 80);
-        setTimeout(function() { playTone(659, 0.15, 'sine', 0.18); }, 160);
     }
 
     var toggleBtn = document.getElementById('sound-toggle');
@@ -708,7 +445,7 @@
         }
     ];
 
-    var gameState = loadState();
+    var gameState = loadState('buildword_state', LEVELS);
     var currentLevel = null;
     var roundWords = [];
     var roundIndex = 0;
@@ -722,116 +459,6 @@
     var resetting = false;
 
     var TRAP_LETTERS = '\u0410\u0411\u0412\u0413\u0414\u0415\u0416\u0417\u0418\u0419\u041A\u041B\u041C\u041D\u041E\u041F\u0420\u0421\u0422\u0423\u0424\u0425\u0426\u0427\u0428\u0429\u042A\u042B\u042C\u042D\u042E\u042F';
-
-    function loadState() {
-        try {
-            var s = JSON.parse(localStorage.getItem('buildword_state'));
-            if (s && s.levels) return s;
-        } catch(e) {}
-        var levels = {};
-        for (var i = 0; i < LEVELS.length; i++) {
-            levels[LEVELS[i].id] = { stars: 0, unlocked: false };
-        }
-        levels[LEVELS[0].id].unlocked = true;
-        return { levels: levels };
-    }
-
-    function saveState() {
-        localStorage.setItem('buildword_state', JSON.stringify(gameState));
-    }
-
-    function showScreen(id) {
-        var screens = document.querySelectorAll('.screen');
-        for (var i = 0; i < screens.length; i++) {
-            var el = screens[i];
-            el.className = el.className.replace(' active', '').replace('active', '');
-        }
-        var target = document.getElementById('screen-' + id);
-        if (target) target.className += ' active';
-    }
-
-    function getTotalStars() {
-        var total = 0;
-        var keys = Object.keys(gameState.levels);
-        for (var i = 0; i < keys.length; i++) {
-            total += gameState.levels[keys[i]].stars;
-        }
-        return total;
-    }
-
-    function repeatStr(str, n) {
-        var result = '';
-        for (var i = 0; i < n; i++) result += str;
-        return result;
-    }
-
-    function addClass(el, cls) {
-        if ((' ' + el.className + ' ').indexOf(' ' + cls + ' ') === -1) {
-            el.className += ' ' + cls;
-        }
-    }
-
-    function removeClass(el, cls) {
-        el.className = el.className.replace(new RegExp('(^|\\s)' + cls + '(\\s|$)', 'g'), ' ').replace(/\s+/g, ' ').replace(/^\s|\s$/g, '');
-    }
-
-    function renderMap() {
-        var container = document.getElementById('map-path');
-        container.innerHTML = '';
-        var maxStars = LEVELS.length * 3;
-        var total = getTotalStars();
-        document.getElementById('total-stars-badge').textContent = '\u2B50 ' + total + ' / ' + maxStars;
-
-        for (var i = 0; i < LEVELS.length; i++) {
-            var level = LEVELS[i];
-            var ls = gameState.levels[level.id];
-            var isCompleted = ls.stars > 0;
-            var isUnlocked = ls.unlocked;
-            var isCurrent = isUnlocked && !isCompleted;
-
-            if (i > 0) {
-                var conn = document.createElement('div');
-                conn.className = 'map-connector' + (gameState.levels[LEVELS[i-1].id].stars > 0 ? ' done' : '');
-                container.appendChild(conn);
-            }
-
-            var node = document.createElement('div');
-            node.className = 'map-node';
-            if (level.isFinal) addClass(node, 'final-node');
-            if (!isUnlocked) addClass(node, 'locked');
-            else if (isCompleted) addClass(node, 'completed');
-            else if (isCurrent) addClass(node, 'current');
-
-            var starsHtml = isCompleted
-                ? repeatStr('\u2B50', ls.stars) + repeatStr('\u2606', 3 - ls.stars)
-                : (isUnlocked ? '\u2606\u2606\u2606' : '\uD83D\uDD12');
-
-            node.innerHTML =
-                '<div class="node-icon">' + level.icon + '</div>' +
-                '<div class="node-info">' +
-                    '<div class="node-title">' + level.title + '</div>' +
-                    '<div class="node-desc">' + level.desc + '</div>' +
-                '</div>' +
-                '<div class="node-stars">' + starsHtml + '</div>';
-
-            if (isUnlocked) {
-                (function(lv) {
-                    node.addEventListener('click', function() { sndClick(); startLevel(lv); });
-                })(level);
-            }
-
-            container.appendChild(node);
-        }
-    }
-
-    function shuffle(arr) {
-        var a = arr.slice(0);
-        for (var i = a.length - 1; i > 0; i--) {
-            var j = Math.floor(Math.random() * (i + 1));
-            var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
-        }
-        return a;
-    }
 
     function generateTraps(word, count) {
         var traps = [];
@@ -855,18 +482,13 @@
         return traps;
     }
 
-    function startLevel(level) {
+    function initLevel(level) {
         currentLevel = level;
         roundScore = 0;
         roundIndex = 0;
-
         var pool = level.words.slice(0);
         roundWords = shuffle(pool).slice(0, level.wordsPerRound);
-
-        document.getElementById('level-title').textContent = level.icon + ' ' + level.title;
-        showScreen('game');
-        sndLevelStart();
-        newRound();
+        startLevel(level, newRound);
     }
 
     function newRound() {
@@ -1027,109 +649,33 @@
         sndClick();
         roundIndex++;
         if (roundIndex >= currentLevel.wordsPerRound) {
-            showResult();
+            var stars = calcStars(roundScore, currentLevel.wordsPerRound);
+            showResult({
+                stars: stars,
+                currentLevel: currentLevel,
+                gameState: gameState,
+                LEVELS: LEVELS,
+                storageKey: 'buildword_state',
+                scoreText: roundScore + ' \u0438\u0437 ' + currentLevel.wordsPerRound + ' \u043f\u0440\u0430\u0432\u0438\u043b\u044c\u043d\u043e'
+            });
         } else {
             newRound();
         }
     }
 
-    function calcStars(score, total) {
-        var pct = score / total;
-        if (pct >= 0.9) return 3;
-        if (pct >= 0.7) return 2;
-        if (pct >= 0.5) return 1;
-        return 0;
-    }
-
-    function showResult() {
-        var stars = calcStars(roundScore, currentLevel.wordsPerRound);
-        var prevStars = gameState.levels[currentLevel.id].stars;
-        if (stars > prevStars) {
-            gameState.levels[currentLevel.id].stars = stars;
-        }
-
-        if (stars > 0) {
-            var idx = -1;
-            for (var i = 0; i < LEVELS.length; i++) {
-                if (LEVELS[i].id === currentLevel.id) { idx = i; break; }
-            }
-            if (idx >= 0 && idx < LEVELS.length - 1) {
-                gameState.levels[LEVELS[idx + 1].id].unlocked = true;
-            }
-        }
-
-        saveState();
-
-        var icons = ['\uD83D\uDE22', '\uD83D\uDE42', '\uD83D\uDE0A', '\uD83D\uDE03'];
-        document.getElementById('result-icon').textContent = icons[stars];
-        document.getElementById('result-title').textContent = currentLevel.title;
-        document.getElementById('result-stars').textContent = repeatStr('\u2B50', stars) + repeatStr('\u2606', 3 - stars);
-        document.getElementById('result-score').textContent = roundScore + ' из ' + currentLevel.wordsPerRound + ' правильно';
-
-        var msgs = [
-            '\u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439 \u0435\u0449\u0451 \u0440\u0430\u0437\u043E\u043A!',
-            '\u041D\u0435\u043F\u043B\u043E\u0445\u043E! \u0422\u044B \u043C\u043E\u0436\u0435\u0448\u044C \u043B\u0443\u0447\u0448\u0435!',
-            '\u0417\u0434\u043E\u0440\u043E\u0432\u043E! \u041F\u043E\u0447\u0442\u0438 \u043E\u0442\u043B\u0438\u0447\u043D\u043E!',
-            '\u0422\u044B \u0441\u0443\u043F\u0435\u0440! \u041C\u043E\u043B\u043E\u0434\u0435\u0446!'
-        ];
-        document.getElementById('result-msg').textContent = msgs[stars];
-        document.getElementById('progress-bar').style.width = '100%';
-
-        showScreen('result');
-
-        if (stars > 0) sndStar();
-        if (stars >= 1 && currentLevel.isFinal) {
-            setTimeout(function() { showVictory(); }, 800);
-        }
-        if (stars === 3) spawnConfetti();
-    }
-
-    function showVictory() {
-        var total = getTotalStars();
-        var max = LEVELS.length * 3;
-        document.getElementById('victory-stars').textContent = '\u2B50 ' + total + ' / ' + max;
-        document.getElementById('victory-score').textContent = '\u0412\u0441\u0435 \u0443\u0440\u043E\u0432\u043D\u0438 \u043F\u0440\u043E\u0439\u0434\u0435\u043D\u044B!';
-        showScreen('victory');
-        sndVictory();
-        spawnConfetti();
-    }
-
-    function spawnConfetti() {
-        var container = document.getElementById('confetti-container');
-        var colors = ['#a29bfe','#6c5ce7','#fdcb6e','#00b894','#e74c3c','#74b9ff','#fd79a8','#55efc4'];
-        for (var i = 0; i < 80; i++) {
-            var c = document.createElement('div');
-            c.className = 'confetti';
-            c.style.left = Math.random() * 100 + '%';
-            c.style.background = colors[Math.floor(Math.random() * colors.length)];
-            c.style.width = (8 + Math.random() * 10) + 'px';
-            c.style.height = (8 + Math.random() * 10) + 'px';
-            c.style.borderRadius = Math.random() > 0.5 ? '50%' : '3px';
-            var dur = (2 + Math.random() * 3) + 's';
-            var del = (Math.random() * 2) + 's';
-            c.style.webkitAnimationDuration = dur;
-            c.style.animationDuration = dur;
-            c.style.webkitAnimationDelay = del;
-            c.style.animationDelay = del;
-            container.appendChild(c);
-        }
-        setTimeout(function() { container.innerHTML = ''; }, 6000);
-    }
-
     document.getElementById('next-btn').addEventListener('click', nextStep);
     document.getElementById('undo-btn').addEventListener('click', handleUndo);
-    document.getElementById('back-btn').addEventListener('click', function() { sndClick(); showScreen('map'); renderMap(); });
-    document.getElementById('result-map-btn').addEventListener('click', function() { sndClick(); showScreen('map'); renderMap(); });
-    document.getElementById('result-retry-btn').addEventListener('click', function() { sndClick(); startLevel(currentLevel); });
-    document.getElementById('victory-map-btn').addEventListener('click', function() { sndClick(); showScreen('map'); renderMap(); });
+    document.getElementById('back-btn').addEventListener('click', function() { sndClick(); showScreen('map'); renderMap(LEVELS, gameState, initLevel); });
+    document.getElementById('result-map-btn').addEventListener('click', function() { sndClick(); showScreen('map'); renderMap(LEVELS, gameState, initLevel); });
+    document.getElementById('result-retry-btn').addEventListener('click', function() { sndClick(); initLevel(currentLevel); });
+    document.getElementById('victory-map-btn').addEventListener('click', function() { sndClick(); showScreen('map'); renderMap(LEVELS, gameState, initLevel); });
 
     document.addEventListener('click', function firstClick() {
         ensureAudio();
         document.removeEventListener('click', firstClick);
     });
 
-    renderMap();
-})();
+    renderMap(LEVELS, gameState, initLevel);
 </script>
 </body>
 </html>

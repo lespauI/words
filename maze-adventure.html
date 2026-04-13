@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Лабиринт: Загадки</title>
+<link rel="stylesheet" href="shared/styles.css">
 <style>
 * {
   margin: 0;
@@ -476,9 +477,9 @@ html, body {
   </div>
 </div>
 
+<script src="shared/audio.js"></script>
+<script src="shared/engine.js"></script>
 <script>
-(function() {
-
   var LEVELS = [
     {
       name: '\uD83D\uDC23 \u041F\u0440\u043E\u0441\u0442\u043E\u0439',
@@ -1028,8 +1029,6 @@ html, body {
   });
 
   loadState();
-
-})();
 </script>
 </body>
 </html>
