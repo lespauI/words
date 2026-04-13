@@ -657,6 +657,7 @@
     var currentQuestion = 0;
     var score = 0;
     var answered = false;
+    var currentShuffledOdd = -1;
 
     function showScreen(id) {
         var screens = document.querySelectorAll('.screen');
@@ -761,10 +762,21 @@
 
         answered = false;
 
-        for (var i = 0; i < q.items.length; i++) {
+        var indices = [];
+        for (var k = 0; k < q.items.length; k++) indices.push(k);
+        for (var k = indices.length - 1; k > 0; k--) {
+            var j = Math.floor(Math.random() * (k + 1));
+            var tmp = indices[k]; indices[k] = indices[j]; indices[j] = tmp;
+        }
+        currentShuffledOdd = -1;
+        for (var k = 0; k < indices.length; k++) {
+            if (indices[k] === q.odd) { currentShuffledOdd = k; break; }
+        }
+
+        for (var i = 0; i < indices.length; i++) {
             var btn = document.createElement('button');
             btn.className = 'item-btn';
-            btn.innerHTML = q.items[i];
+            btn.innerHTML = q.items[indices[i]];
             btn.setAttribute('data-index', i);
             btn.addEventListener('click', onItemClick);
             grid.appendChild(btn);
@@ -780,12 +792,12 @@
         var idx = parseInt(btn.getAttribute('data-index'), 10);
         var level = LEVELS[currentLevelIdx];
         var q = level.questions[currentQuestion];
-        var isCorrect = (idx === q.odd);
+        var isCorrect = (idx === currentShuffledOdd);
 
         var allBtns = document.getElementById('items-grid').querySelectorAll('.item-btn');
         for (var i = 0; i < allBtns.length; i++) {
             allBtns[i].disabled = true;
-            if (i !== q.odd) allBtns[i].className += ' dim';
+            if (i !== currentShuffledOdd) allBtns[i].className += ' dim';
         }
 
         var msgEl = document.getElementById('message');
@@ -799,7 +811,7 @@
             msgEl.className = 'message correct';
         } else {
             btn.className += ' wrong';
-            allBtns[q.odd].className = allBtns[q.odd].className.replace(' dim', '') + ' correct';
+            allBtns[currentShuffledOdd].className = allBtns[currentShuffledOdd].className.replace(' dim', '') + ' correct';
             sndWrong();
             msgEl.innerHTML = '\uD83D\uDE22 ' + q.hint;
             msgEl.className = 'message wrong';
